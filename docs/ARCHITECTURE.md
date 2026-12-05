@@ -95,7 +95,8 @@
 
 Для демонстрации UI/UX-редизайна без развёртывания локального сервера PHP/MySQL рядом с `index.php` предусмотрена автономная точка входа **`frontend.html`**:
 * Файл вынесен под отдельным именем `frontend.html`, чтобы при работе на Apache/OpenServer/XAMPP корневой маршрут `/` продолжал без конфликтов обслуживать динамический **`index.php`** (`DirectoryIndex`), а файлы `includes/header.php`, `includes/footer.php`, `catalog.php` и база MySQL оставались полностью нетронутыми.
-* Визуальный слой подключается через `assets/css/home.css`, графика хранится локально в `assets/images/*.svg`, а интерактивность (фильтры форматов, поиск, избранное, модальная корзина в `localStorage` и калькулятор бронирования) обслуживается модулем `assets/js/frontend.js` совместно с `assets/js/main.js`.
+* Визуальный слой подключается через `assets/css/home.css` в новой палитре техно-лаунжа (`#0D0F14`, `#13161E`, `#C8F946`, `#8A7CFF`), локальная графика хранится в `assets/images/*.svg`, а интерактивность (фильтры форматов, поиск, избранное, модальная корзина в `localStorage` и калькулятор бронирования) обслуживается модулем `assets/js/frontend.js` совместно с `assets/js/main.js`.
+* Эта же структура и дизайн-система синхронизированы с макетом Figma ([CyberZoneByKharibik](https://www.figma.com/design/Q2IVPMfyonyETsX4T2tnnE/CyberZoneByKharibik?node-id=0-1&t=9zH43ajItxtNbxI5-1)): фреймы **UI-Kit — CyberZone Studio**, **Desktop 1440px** и **Mobile 375px**.
 
 *Архитектор и разработчик: Артур Маркосян*
 *Репозиторий проекта: [https://github.com/kharibik/cyberzone-club_by_Kharibik](https://github.com/kharibik/cyberzone-club_by_Kharibik)*

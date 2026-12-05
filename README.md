@@ -6,7 +6,8 @@
 ---
 
 ## 🔗 Репозиторий проекта и дизайн
-* **Figma (Макет проекта):** [https://www.figma.com/design/Q2IVPMfyonyETsX4T2tnnE/CyberZoneByKharibik?node-id=0-1&t=9zH43ajItxtNbxI5-1](https://www.figma.com/design/Q2IVPMfyonyETsX4T2tnnE/CyberZoneByKharibik?node-id=0-1&t=9zH43ajItxtNbxI5-1)
+* **Figma (Макет проекта):** [https://www.figma.com/design/Q2IVPMfyonyETsX4T2tnnE/CyberZoneByKharibik?node-id=0-1&t=9zH43ajItxtNbxI5-1](https://www.figma.com/design/Q2IVPMfyonyETsX4T2tnnE/CyberZoneByKharibik?node-id=0-1&t=9zH43ajItxtNbxI5-1)  
+  (Фреймы Studio-редизайна: **UI-Kit — CyberZone Studio**, **Desktop 1440px**, **Mobile 375px**; палитра `#0D0F14`, `#13161E`, `#C8F946`, `#8A7CFF`)
 * **GitHub:** [https://github.com/kharibik/cyberzone-club_by_Kharibik](https://github.com/kharibik/cyberzone-club_by_Kharibik)
 * **Автор и разработчик:** **Артур Маркосян** (Дизайн UI/UX, Front-end, Back-end, Тестирование ИС)
 
