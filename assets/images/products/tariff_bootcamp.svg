@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <rect width="600" height="360" fill="#13161E"/>
+  <g fill="#0D0F14" stroke="rgba(255,255,255,0.18)" stroke-width="2">
+    <rect x="110" y="94" width="64" height="82" rx="8"/>
+    <rect x="188" y="88" width="64" height="82" rx="8"/>
+    <rect x="268" y="80" width="64" height="82" rx="8" stroke="#C8F946"/>
+    <rect x="348" y="88" width="64" height="82" rx="8"/>
+    <rect x="426" y="94" width="64" height="82" rx="8"/>
+  </g>
+  <text x="300" y="242" text-anchor="middle" fill="#F4F6FA" font-family="Inter,Segoe UI,sans-serif" font-size="26" font-weight="900">BOOTCAMP 5X5</text>
+  <text x="300" y="280" text-anchor="middle" fill="#98A1B3" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="600">5 мест · Климат-контроль · Гигабит</text>
+</svg>

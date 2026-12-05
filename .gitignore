@@ -2,4 +2,11 @@ generate_*.py
 write_css.py
 build_project.py
 run_git.py
+apply_figma_update.py
+build_bugs_md.py
+create_bugs.py
+fix_builder.py
+report_helpers.py
+update_author_git.py
+update_figma_link.py
 logs/

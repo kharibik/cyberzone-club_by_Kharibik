@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <defs>
+    <linearGradient id="cbg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#151923"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <pattern id="cgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="520" fill="url(#cbg2)"/>
+  <rect width="800" height="520" fill="url(#cgrid)"/>
+  <rect x="44" y="44" width="712" height="432" rx="16" fill="none" stroke="rgba(255,255,255,0.08)"/>
+  <!-- Bracket Graphic -->
+  <g stroke="rgba(255,255,255,0.18)" stroke-width="2" fill="none">
+    <path d="M475 150 H545 V215 H615"/>
+    <path d="M475 260 H545 V215"/>
+    <path d="M475 370 H545 V305 H615"/>
+    <path d="M615 215 V305"/>
+  </g>
+  <path d="M615 260 H690" stroke="#C8F946" stroke-width="3"/>
+  <rect x="415" y="136" width="60" height="28" rx="6" fill="#161A23" stroke="rgba(255,255,255,0.14)"/>
+  <rect x="415" y="246" width="60" height="28" rx="6" fill="#161A23" stroke="rgba(255,255,255,0.14)"/>
+  <rect x="415" y="356" width="60" height="28" rx="6" fill="#161A23" stroke="rgba(255,255,255,0.14)"/>
+  <rect x="650" y="242" width="64" height="36" rx="8" fill="#C8F946"/>
+  <text x="682" y="265" text-anchor="middle" fill="#0D0F14" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="900">1ST</text>
+  <!-- Left Typography -->
+  <text x="84" y="92" fill="#C8F946" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="700" letter-spacing="2">03 / LAN TOURNAMENT 5X5</text>
+  <text x="84" y="212" fill="#F4F6FA" font-family="Inter,Segoe UI,sans-serif" font-size="42" font-weight="900" letter-spacing="-1">COUNTER-STRIKE 2</text>
+  <rect x="84" y="242" width="265" height="44" rx="10" fill="#C8F946"/>
+  <text x="216" y="270" text-anchor="middle" fill="#0D0F14" font-family="Inter,Segoe UI,sans-serif" font-size="16" font-weight="900">ПРИЗОВОЙ ФОНД 50 000 ₽</text>
+  <text x="84" y="340" fill="#98A1B3" font-family="Inter,Segoe UI,sans-serif" font-size="16">Соло или команда 5x5 · Суббота</text>
+</svg>

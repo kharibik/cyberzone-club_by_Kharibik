@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <defs>
+    <linearGradient id="studioBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#161A23"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="520" fill="url(#studioBg)"/>
+  <rect width="800" height="520" fill="url(#grid)"/>
+  <rect x="44" y="44" width="712" height="432" rx="16" fill="none" stroke="rgba(255,255,255,0.08)"/>
+  <!-- Hardware Monitor Frame -->
+  <rect x="135" y="108" width="530" height="270" rx="10" fill="#0D0F14" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+  <rect x="151" y="124" width="498" height="238" rx="6" fill="#13161E"/>
+  <!-- Telemetry Frame Curves -->
+  <path d="M185 315 L265 265 L340 282 L430 205 L515 224 L615 162" fill="none" stroke="#C8F946" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="615" cy="162" r="5" fill="#C8F946"/>
+  <circle cx="430" cy="205" r="4" fill="#8A7CFF"/>
+  <!-- Telemetry Readout -->
+  <text x="180" y="162" fill="#98A1B3" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">TELEMETRY // VIP HARDWARE</text>
+  <text x="180" y="198" fill="#F4F6FA" font-family="Inter,Segoe UI,sans-serif" font-size="30" font-weight="800">RTX 4090 · 280 HZ</text>
+  <rect x="180" y="330" width="110" height="4" rx="2" fill="#C8F946"/>
+  <rect x="300" y="330" width="60" height="4" rx="2" fill="rgba(255,255,255,0.15)"/>
+  <!-- Monitor Stand -->
+  <path d="M372 378 L428 378 L442 414 L358 414 Z" fill="#1A1F2B"/>
+  <rect x="310" y="414" width="180" height="8" rx="4" fill="rgba(255,255,255,0.16)"/>
+  <!-- Top Corner Specs -->
+  <text x="72" y="82" fill="#C8F946" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="700" letter-spacing="2">01 / CYBERZONE STUDIO</text>
+  <text x="728" y="82" text-anchor="end" fill="#687182" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="600">INTEL CORE i7 · DDR5</text>
+  <text x="72" y="454" fill="#98A1B3" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="600">NOBLECHAIRS · &lt; 5 MS PING</text>
+</svg>

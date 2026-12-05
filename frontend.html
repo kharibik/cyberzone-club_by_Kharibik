@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CyberZone — современный компьютерный клуб с RTX 4080/4090, мониторами 280 Гц, PS5 и VIP-комнатами. Бронируйте место онлайн!">
+    <title>CyberZone — Компьютерный клуб нового поколения</title>
+    <link rel="icon" type="image/svg+xml" href="assets/images/icons/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/home.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Перейти к содержимому</a>
+
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="container header__inner">
+            <a href="#hero" class="header__logo">
+                <span class="logo-icon" aria-hidden="true">🎮</span>
+                <span class="logo-text">Cyber<span class="logo-accent">Zone</span></span>
+            </a>
+
+            <nav class="header__nav nav-menu" id="main-nav" aria-label="Основная навигация">
+                <ul class="nav__list">
+                    <li><a href="#hero" class="nav__link nav__link--active">Главная</a></li>
+                    <li><a href="#features" class="nav__link">О клубе</a></li>
+                    <li><a href="#tariffs" class="nav__link">Тарифы</a></li>
+                    <li><a href="#stations" class="nav__link">Залы</a></li>
+                    <li><a href="#booking" class="nav__link">Бронирование</a></li>
+                    <li><a href="#reviews" class="nav__link">Отзывы</a></li>
+                    <li><a href="#faq" class="nav__link">FAQ</a></li>
+                </ul>
+            </nav>
+
+            <div class="header__search">
+                <form id="fe-search-form" class="search-form">
+                    <input type="search" id="fe-search-input" placeholder="Поиск тарифов..."
+                           class="search-form__input" autocomplete="off"
+                           aria-label="Поиск по сайту">
+                    <button type="submit" class="search-form__btn" aria-label="Искать">🔍</button>
+                </form>
+            </div>
+
+            <div class="header__actions">
+                <a href="#tariffs" id="header-fav-link" class="header__action-btn" title="Избранное" aria-label="Избранное">
+                    ❤️ <span class="badge" id="favorites-count" hidden>0</span>
+                </a>
+                <button type="button" class="header__action-btn header__cart-btn" id="open-cart-btn" title="Корзина" aria-label="Корзина">
+                    🛒 <span class="badge hidden" id="cart-badge">0</span>
+                </button>
+                <a href="#booking" class="btn btn--primary btn--small">Забронировать</a>
+            </div>
+
+            <button class="burger" id="burger-btn" aria-label="Открыть меню" aria-expanded="false">
+                <span class="burger__line"></span>
+                <span class="burger__line"></span>
+                <span class="burger__line"></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- Hero секция со слайдером -->
+        <section id="hero" class="section hero" aria-label="Промо-акции">
+            <div class="container">
+                <div class="hero-slider" id="hero-slider">
+                    <div class="slider-track">
+                        <!-- Слайд 1 -->
+                        <div class="slider-slide slide active">
+                            <div class="hero__grid">
+                                <div class="hero__content">
+                                    <span class="badge badge--new" style="margin-bottom: 18px; display: inline-block;">Новый сезон 2026</span>
+                                    <h1 class="hero__title">Играй на максимуме в <span class="hero__highlight">CyberZone</span></h1>
+                                    <p class="hero__desc">Топовое железо на базе Intel Core i7 и RTX 4080/4090, мониторы 280Hz, эргономичные кресла Noblechairs и неповторимая киберспортивная атмосфера.</p>
+                                    <div class="hero__actions">
+                                        <a href="#booking" class="btn btn--primary btn--large">⚡ Забронировать ПК</a>
+                                        <a href="#tariffs" class="btn btn--outline btn--large">Смотреть тарифы</a>
+                                    </div>
+                                </div>
+                                <div class="hero__banner">
+                                    <img src="assets/images/banners/slider_vip.svg" alt="Игровая станция CyberZone с подсветкой и RTX 4090" class="card__img">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Слайд 2 -->
+                        <div class="slider-slide slide">
+                            <div class="hero__grid">
+                                <div class="hero__content">
+                                    <span class="badge badge--vip" style="margin-bottom: 18px; display: inline-block;">Выгода до 40%</span>
+                                    <h2 class="hero__title">Ночной пакет <span class="hero__highlight">CyberNight</span></h2>
+                                    <p class="hero__desc">Нон-стоп катки с 22:00 до 08:00 по суперцене от 550 рублей. Заряжайся энергетиками и побеждай до самого утра!</p>
+                                    <div class="hero__actions">
+                                        <a href="#tariffs" class="btn btn--primary btn--large">Выбрать ночной тариф</a>
+                                        <a href="#booking" class="btn btn--outline btn--large">Забронировать ночь</a>
+                                    </div>
+                                </div>
+                                <div class="hero__banner">
+                                    <img src="assets/images/banners/slider_night.svg" alt="Ночная атмосфера компьютерного клуба CyberZone" class="card__img">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Слайд 3 -->
+                        <div class="slider-slide slide">
+                            <div class="hero__grid">
+                                <div class="hero__content">
+                                    <span class="badge badge--popular" style="margin-bottom: 18px; display: inline-block;">Призовой фонд 50 000 ₽</span>
+                                    <h2 class="hero__title">Турнир по <span class="hero__highlight">Counter-Strike 2</span></h2>
+                                    <p class="hero__desc">Регистрируйся соло или в составе команды 5x5. Проверь свой скилл на LAN-турнире в нашем клубе уже в эту субботу.</p>
+                                    <div class="hero__actions">
+                                        <a href="#booking" class="btn btn--primary btn--large">Регистрация на турнир</a>
+                                        <a href="#stations" class="btn btn--outline btn--large">Смотреть залы</a>
+                                    </div>
+                                </div>
+                                <div class="hero__banner">
+                                    <img src="assets/images/banners/slider_cs2.svg" alt="Турниры по киберспорту в клубе CyberZone" class="card__img">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-controls">
+                        <div class="slider-dots"></div>
+                        <div class="hero-arrows">
+                            <button type="button" class="slider-prev" aria-label="Предыдущий слайд">‹</button>
+                            <button type="button" class="slider-next" aria-label="Следующий слайд">›</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ключевые показатели клуба (Colizeum reliability strip) -->
+                <div class="studio-metrics" aria-label="Ключевые параметры клуба">
+                    <div class="studio-metric">
+                        <span class="studio-metric__label">Парк оборудования</span>
+                        <strong class="studio-metric__value">36 игровых станций</strong>
+                    </div>
+                    <div class="studio-metric">
+                        <span class="studio-metric__label">Канал и отклик</span>
+                        <strong class="studio-metric__value">Оптоволокно 1 Гбит/с · &lt; 5 ms</strong>
+                    </div>
+                    <div class="studio-metric">
+                        <span class="studio-metric__label">График и сессии</span>
+                        <strong class="studio-metric__value">10:00 — 02:00 · Ночь 22:00 — 08:00</strong>
+                    </div>
+                    <div class="studio-metric">
+                        <span class="studio-metric__label">Локация</span>
+                        <strong class="studio-metric__value">Москва, ул. Геймерская, д. 42</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Преимущества -->
+        <section id="features" class="section section--darker" aria-labelledby="features-title">
+            <div class="container">
+                <div class="section__header">
+                    <div class="section__header-text">
+                        <span class="section__eyebrow">Стандарты CyberZone</span>
+                        <h2 id="features-title" class="section__title">Почему выбирают нас</h2>
+                        <p class="section__subtitle">Мы создали идеальные условия как для казуальных игроков, так и для профессиональных киберспортсменов</p>
+                    </div>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-card__top">
+                            <div class="feature-card__icon" aria-hidden="true">🖥️</div>
+                            <span class="feature-card__index">01</span>
+                        </div>
+                        <h3 class="feature-card__title">Топовое железо</h3>
+                        <p class="feature-card__desc">ПК на базе процессоров Intel Core i7 14-го поколения, видеокарт NVIDIA GeForce RTX 4080/4090 и 32 ГБ быстрой DDR5 памяти.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__top">
+                            <div class="feature-card__icon" aria-hidden="true">⚡</div>
+                            <span class="feature-card__index">02</span>
+                        </div>
+                        <h3 class="feature-card__title">Оптоволокно 1 Гбит/с</h3>
+                        <p class="feature-card__desc">Выделенный стабильный интернет-канал с минимальным пингом до европейских и российских игровых серверов (ping &lt; 5 ms).</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__top">
+                            <div class="feature-card__icon" aria-hidden="true">🎧</div>
+                            <span class="feature-card__index">03</span>
+                        </div>
+                        <h3 class="feature-card__title">Про-периферия</h3>
+                        <p class="feature-card__desc">Механические клавиатуры Dark Project, сверхточные мыши Logitech G Pro X Superlight и наушники HyperX Cloud II.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__top">
+                            <div class="feature-card__icon" aria-hidden="true">👑</div>
+                            <span class="feature-card__index">04</span>
+                        </div>
+                        <h3 class="feature-card__title">Изолированные VIP-залы</h3>
+                        <p class="feature-card__desc">Отдельные шумоизолированные буткемп-комнаты на 5 ПК для тренировок команд и стримов с климат-контролем.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__top">
+                            <div class="feature-card__icon" aria-hidden="true">🎮</div>
+                            <span class="feature-card__index">05</span>
+                        </div>
+                        <h3 class="feature-card__title">Зона PlayStation 5</h3>
+                        <p class="feature-card__desc">Огромные 4K OLED панели 65 дюймов, консоли PS5 и топовые игры: EA FC 26, Mortal Kombat 1, UFC 5 и Gran Turismo.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__top">
+                            <div class="feature-card__icon" aria-hidden="true">🍔</div>
+                            <span class="feature-card__index">06</span>
+                        </div>
+                        <h3 class="feature-card__title">Снек-бар и кухня</h3>
+                        <p class="feature-card__desc">Горячая пицца, сэндвичи, кофе свежей обжарки и широкий ассортимент бодрящих энергетических напитков.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Популярные тарифы (Kiberpride Format & Package UX) -->
+        <section id="tariffs" class="section" aria-labelledby="tariffs-title">
+            <div class="container">
+                <div class="section__header">
+                    <div class="section__header-text">
+                        <span class="section__eyebrow">Форматы и пакеты</span>
+                        <h2 id="tariffs-title" class="section__title">Тарифы и услуги</h2>
+                        <p class="section__subtitle">Выбирайте удобный формат времени, фильтруйте по залам и добавляйте тарифы в корзину прямо на странице</p>
+                    </div>
+                </div>
+
+                <!-- Быстрое сравнение форматов и времени (Kiberpride pattern) -->
+                <div class="format-compare-strip" aria-label="Быстрый выбор формата и времени">
+                    <button type="button" class="format-pill-card active" data-category-filter="all">
+                        <span class="format-pill-card__eyebrow">Все позиции</span>
+                        <div class="format-pill-card__row">
+                            <span class="format-pill-card__name">Весь каталог</span>
+                            <span class="format-pill-card__price">от 150 ₽</span>
+                        </div>
+                    </button>
+                    <button type="button" class="format-pill-card" data-category-filter="pc">
+                        <span class="format-pill-card__eyebrow">1 ПК · Стандарт</span>
+                        <div class="format-pill-card__row">
+                            <span class="format-pill-card__name">1 час / Пакет 5 часов</span>
+                            <span class="format-pill-card__price">150 — 600 ₽</span>
+                        </div>
+                    </button>
+                    <button type="button" class="format-pill-card" data-category-filter="night">
+                        <span class="format-pill-card__eyebrow">22:00–08:00 · 10 часов</span>
+                        <div class="format-pill-card__row">
+                            <span class="format-pill-card__name">Ночные пакеты</span>
+                            <span class="format-pill-card__price">550 — 990 ₽</span>
+                        </div>
+                    </button>
+                    <button type="button" class="format-pill-card" data-category-filter="vip">
+                        <span class="format-pill-card__eyebrow">VIP 1 ПК / Bootcamp 5x5</span>
+                        <div class="format-pill-card__row">
+                            <span class="format-pill-card__name">VIP &amp; Команды</span>
+                            <span class="format-pill-card__price">260 — 3200 ₽</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="catalog-toolbar" id="tariffs-toolbar">
+                    <div class="filter-tabs" role="tablist" aria-label="Категории тарифов">
+                        <button type="button" class="filter-tab active" data-category="all">Все тарифы</button>
+                        <button type="button" class="filter-tab" data-category="pc">ПК Залы</button>
+                        <button type="button" class="filter-tab" data-category="vip">VIP &amp; Буткемп</button>
+                        <button type="button" class="filter-tab" data-category="night">Ночные пакеты</button>
+                        <button type="button" class="filter-tab" data-category="ps5">PS5</button>
+                        <button type="button" class="filter-tab" data-category="snack">Снек-бар</button>
+                    </div>
+                    <div class="toolbar-right">
+                        <button type="button" class="fav-filter-chip" id="fav-filter-chip" title="Показать только избранные">❤️ Избранное</button>
+                        <select id="fe-sort-select" class="catalog-sort" aria-label="Сортировка тарифов">
+                            <option value="popular">Сначала популярные</option>
+                            <option value="price_asc">Сначала дешевле</option>
+                            <option value="price_desc">Сначала дороже</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-cards" id="tariffs-grid"></div>
+            </div>
+        </section>
+
+        <!-- Игровые залы и локация (Colizeum Tier Grades + Langame Club Catalog) -->
+        <section id="stations" class="section section--darker" aria-labelledby="stations-title">
+            <div class="container">
+                <div class="section__header">
+                    <div class="section__header-text">
+                        <span class="section__eyebrow">Уровни комфорта и локация</span>
+                        <h2 id="stations-title" class="section__title">Игровые залы и железо</h2>
+                        <p class="section__subtitle">36 игровых станций с регулярным обслуживанием, стабильным 240+ FPS и профессиональной периферией</p>
+                    </div>
+                </div>
+
+                <div class="stations-grid">
+                    <article class="zone-card">
+                        <div class="zone-card__head">
+                            <span class="zone-card__level">Комфорт 01 · Стандарт</span>
+                            <span class="station-pill">● Свободно: 12 / 20 ПК</span>
+                        </div>
+                        <h3 class="zone-card__title">Зал Standard</h3>
+                        <p class="zone-card__specs">Intel Core i5-14600K • RTX 4070 12GB • 32 GB DDR5 • 24.5" IPS 240 Гц • Logitech G Pro X</p>
+                        <div class="zone-card__footer">
+                            <a href="#booking" class="btn btn--outline btn--block" data-book-zone="standard">Выбрать Standard — 150 ₽/час</a>
+                        </div>
+                    </article>
+
+                    <article class="zone-card zone-card--featured">
+                        <div class="zone-card__head">
+                            <span class="zone-card__level">Комфорт 02 · Флагман</span>
+                            <span class="station-pill">● Свободно: 6 / 10 ПК</span>
+                        </div>
+                        <h3 class="zone-card__title">Зал VIP Arena</h3>
+                        <p class="zone-card__specs">Intel Core i7-14700K • RTX 4090 24GB • 64 GB DDR5 • OLED 280 Гц • Кресла Noblechairs Hero</p>
+                        <div class="zone-card__footer">
+                            <a href="#booking" class="btn btn--primary btn--block" data-book-zone="vip">Выбрать VIP Arena — 260 ₽/час</a>
+                        </div>
+                    </article>
+
+                    <article class="zone-card">
+                        <div class="zone-card__head">
+                            <span class="zone-card__level">Комфорт 03 · Команда &amp; Лаунж</span>
+                            <span class="station-pill">● Свободно: 2 зоны</span>
+                        </div>
+                        <h3 class="zone-card__title">Bootcamp &amp; PS5 Lounge</h3>
+                        <p class="zone-card__specs">Закрытая комната на 5 ПК для команд и лаунж-диваны с PlayStation 5 на 65" 4K OLED экранах</p>
+                        <div class="zone-card__footer">
+                            <a href="#booking" class="btn btn--outline btn--block" data-book-zone="bootcamp">Выбрать Bootcamp / PS5</a>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Langame-inspired Club Location Showcase (реальный адрес и контакты клуба) -->
+                <div class="location-card" aria-label="Точка клуба на карте Москвы">
+                    <div>
+                        <div class="location-card__top">
+                            <span class="badge badge--popular">Клуб в Москве</span>
+                            <h3 class="location-card__title">CyberZone — г. Москва</h3>
+                            <span class="location-card__metro">Ⓜ Киберспортивная, 3 мин. пешком</span>
+                        </div>
+                        <p class="location-card__address">📍 г. Москва, ул. Геймерская, д. 42 · 📞 <a href="tel:+74951234567" style="color: var(--cz-text); font-weight: 600;">+7 (495) 123-45-67</a></p>
+                        <div class="location-card__chips">
+                            <span class="location-chip">RTX 4070 / 4090</span>
+                            <span class="location-chip">Мониторы 240–280 Гц</span>
+                            <span class="location-chip">Оптоволокно 1 Гбит/с</span>
+                            <span class="location-chip">Bootcamp 5x5 &amp; PS5 Lounge</span>
+                            <span class="location-chip">Снек-бар</span>
+                        </div>
+                    </div>
+                    <div class="location-card__actions">
+                        <span class="location-card__hours">🕐 Ежедневно: 10:00 — 02:00 (Ночь: 22:00 — 08:00)</span>
+                        <a href="#booking" class="btn btn--primary btn--large">Забронировать место</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Онлайн-бронирование -->
+        <section id="booking" class="section" aria-labelledby="booking-title">
+            <div class="container">
+                <div class="section__header">
+                    <div class="section__header-text">
+                        <span class="section__eyebrow">Быстрая бронь · Онлайн 24/7</span>
+                        <h2 id="booking-title" class="section__title">Онлайн-бронирование</h2>
+                        <p class="section__subtitle">Зафиксируйте удобное время и зал за пару кликов — место будет ждать вас к приходу</p>
+                    </div>
+                </div>
+
+                <div class="booking-panel">
+                    <form id="fe-booking-form" class="booking-form-grid" novalidate>
+                        <div>
+                            <label class="cz-label" for="booking-zone">Игровая зона</label>
+                            <select id="booking-zone" class="cz-select">
+                                <option value="standard">Зал Standard (150 ₽/час)</option>
+                                <option value="vip">VIP Arena RTX 4090 (260 ₽/час)</option>
+                                <option value="bootcamp">Bootcamp 5x5 (1100 ₽/час)</option>
+                                <option value="ps5">PlayStation 5 Lounge (350 ₽/час)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="cz-label" for="booking-hours">Количество часов</label>
+                            <input type="number" id="booking-hours" class="cz-input" min="1" max="12" value="3">
+                            <div class="quick-hours" aria-label="Быстрый выбор часов">
+                                <button type="button" class="quick-hour-btn" data-hours="1">1 ч</button>
+                                <button type="button" class="quick-hour-btn active" data-hours="3">3 ч</button>
+                                <button type="button" class="quick-hour-btn" data-hours="5">5 ч</button>
+                                <button type="button" class="quick-hour-btn" data-hours="10">10 ч</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="cz-label" for="booking-date">Дата визита</label>
+                            <input type="date" id="booking-date" class="cz-input" required>
+                        </div>
+                        <div>
+                            <label class="cz-label" for="booking-time">Время начала</label>
+                            <input type="time" id="booking-time" class="cz-input" value="18:00" required>
+                        </div>
+                        <div>
+                            <label class="cz-label" for="booking-name">Ваше имя</label>
+                            <input type="text" id="booking-name" class="cz-input" placeholder="Например, Артур" required>
+                        </div>
+                        <div>
+                            <label class="cz-label" for="booking-phone">Телефон для связи</label>
+                            <input type="tel" id="booking-phone" class="cz-input" placeholder="+7 (999) 123-45-67" required>
+                        </div>
+                        <div class="form-group--full">
+                            <button type="submit" class="btn btn--primary btn--large" style="width: 100%;">⚡ Забронировать место</button>
+                        </div>
+                        <div id="booking-result" class="form-group--full" hidden style="padding: 14px 18px; border-radius: 10px; border: 1px solid rgba(200, 249, 70, 0.35); background: rgba(200, 249, 70, 0.1); color: var(--cz-primary);"></div>
+                    </form>
+
+                    <div class="booking-summary">
+                        <div>
+                            <span class="badge badge--new" style="display: inline-block; margin-bottom: 16px;">Быстрый расчёт</span>
+                            <h3 style="margin: 0 0 12px; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;">Ваша сессия</h3>
+                            <p id="booking-summary-zone" class="booking-summary__zone">Зал Standard (150 ₽/час) • 3 ч.</p>
+                        </div>
+                        <div>
+                            <div class="booking-summary__total-row">
+                                <span style="color: var(--cz-muted); font-size: 0.92rem;">Предварительная сумма:</span>
+                                <strong id="booking-summary-price" class="booking-summary__price">450 ₽</strong>
+                            </div>
+                            <p style="color: var(--cz-muted); font-size: 0.85rem; line-height: 1.55; margin: 14px 0 0;">Оплата на месте у администратора или онлайн. При первом визите — энергетик в подарок!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Отзывы гостей -->
+        <section id="reviews" class="section section--darker" aria-labelledby="reviews-title">
+            <div class="container">
+                <div class="section__header">
+                    <div class="section__header-text">
+                        <span class="section__eyebrow">Опыт гостей</span>
+                        <h2 id="reviews-title" class="section__title">Отзывы наших игроков</h2>
+                        <p class="section__subtitle">Честные мнения гостей, которые регулярно выбирают CyberZone для каток и турниров</p>
+                    </div>
+                </div>
+                <div class="grid-cards">
+                    <article class="review-card">
+                        <div class="review-card__header">
+                            <strong class="review-card__author">Алексей К.</strong>
+                            <span class="review-card__stars" aria-label="Оценка 5 из 5">★★★★★</span>
+                        </div>
+                        <span class="review-card__tariff">Тариф: VIP Arena — 1 час</span>
+                        <p class="review-card__text">
+                            "Мониторы 280 Гц и RTX 4090 — это просто космос. Пинг в CS2 стабильно 3–4 мс, кресла очень удобные, ничего не затекает."
+                        </p>
+                        <span class="review-card__date">2 дня назад</span>
+                    </article>
+                    <article class="review-card">
+                        <div class="review-card__header">
+                            <strong class="review-card__author">Мария В.</strong>
+                            <span class="review-card__stars" aria-label="Оценка 5 из 5">★★★★★</span>
+                        </div>
+                        <span class="review-card__tariff">Тариф: PlayStation 5 Lounge</span>
+                        <p class="review-card__text">
+                            "Отлично посидели компанией в PS5-зоне. Огромный OLED экран, вкусный кофе и вежливый администратор."
+                        </p>
+                        <span class="review-card__date">5 дней назад</span>
+                    </article>
+                    <article class="review-card">
+                        <div class="review-card__header">
+                            <strong class="review-card__author">Дмитрий Т.</strong>
+                            <span class="review-card__stars" aria-label="Оценка 5 из 5">★★★★★</span>
+                        </div>
+                        <span class="review-card__tariff">Тариф: Bootcamp Room 5x5</span>
+                        <p class="review-card__text">
+                            "Готовились здесь командой к университетскому турниру. Закрытая комната, никто не мешает, всё работает чётко."
+                        </p>
+                        <span class="review-card__date">Неделю назад</span>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Аккордеон FAQ (Colizeum clean structured help center) -->
+        <section id="faq" class="section" aria-labelledby="faq-title">
+            <div class="container">
+                <div class="faq-layout">
+                    <div class="faq-aside">
+                        <span class="section__eyebrow">Правила и ответы</span>
+                        <h2 id="faq-title" class="section__title">Часто задаваемые вопросы</h2>
+                        <p class="section__subtitle">Ответы на самые популярные вопросы о посещении клуба, правилах и бронировании</p>
+                        <div class="faq-support-box">
+                            <span class="faq-support-box__label">Администратор клуба</span>
+                            <a href="tel:+74951234567" class="faq-support-box__phone">+7 (495) 123-45-67</a>
+                            <p style="margin: 6px 0 0; color: var(--cz-muted); font-size: 0.84rem;">г. Москва, ул. Геймерская, д. 42 · Ежедневно: 10:00 — 02:00</p>
+                        </div>
+                    </div>
+
+                    <div class="accordion" data-single="true">
+                        <div class="accordion-item">
+                            <button type="button" class="accordion-header" aria-expanded="false">
+                                <span class="accordion-title-wrap">
+                                    <span class="accordion-num">01</span>
+                                    <span>Со скольки лет можно посещать клуб?</span>
+                                </span>
+                                <span class="accordion-arrow" aria-hidden="true">▼</span>
+                            </button>
+                            <div class="accordion-body">
+                                <p>Клуб открыт для всех желающих! Однако лицам до 18 лет в соответствии с законодательством РФ запрещено находиться в клубе в ночное время с 22:00 до 06:00 без сопровождения родителей или законных представителей.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button type="button" class="accordion-header" aria-expanded="false">
+                                <span class="accordion-title-wrap">
+                                    <span class="accordion-num">02</span>
+                                    <span>Можно ли установить свою игру или софт?</span>
+                                </span>
+                                <span class="accordion-arrow" aria-hidden="true">▼</span>
+                            </button>
+                            <div class="accordion-body">
+                                <p>Да! Все популярные платформы (Steam, Epic Games, Battle.net, Riot Client) установлены. Вы можете авторизоваться под своим аккаунтом и запустить любую игру.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button type="button" class="accordion-header" aria-expanded="false">
+                                <span class="accordion-title-wrap">
+                                    <span class="accordion-num">03</span>
+                                    <span>Можно ли приходить со своими девайсами?</span>
+                                </span>
+                                <span class="accordion-arrow" aria-hidden="true">▼</span>
+                            </button>
+                            <div class="accordion-body">
+                                <p>Конечно! Вы можете подключить собственную мышь, клавиатуру или гарнитуру. Все столы оборудованы удобными USB-хабами для быстрого подключения устройств.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <button type="button" class="accordion-header" aria-expanded="false">
+                                <span class="accordion-title-wrap">
+                                    <span class="accordion-num">04</span>
+                                    <span>Как забронировать ПК заранее?</span>
+                                </span>
+                                <span class="accordion-arrow" aria-hidden="true">▼</span>
+                            </button>
+                            <div class="accordion-body">
+                                <p>Оформите бронирование онлайн прямо на этой странице в разделе «Бронирование» или позвоните администратору по телефону +7 (495) 123-45-67.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Призыв к действию (CTA) -->
+        <section class="section section--darker" style="padding: 76px 0;">
+            <div class="container">
+                <div class="cta-studio-box">
+                    <h2 class="section__title" style="margin-bottom: 16px;">Готов ворваться в игру?</h2>
+                    <p class="section__subtitle" style="max-width: 580px; margin: 0 auto 28px;">Забронируй ПК в зале Standard или VIP прямо сейчас и получи приветственный энергетик в подарок при первом посещении!</p>
+                    <a href="#booking" class="btn btn--primary btn--large">Забронировать игровое место</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Подвал сайта -->
+    <footer id="contacts" class="footer">
+        <div class="container">
+            <div class="footer__grid">
+                <div class="footer__col">
+                    <div class="footer__logo">
+                        <span class="logo-icon" aria-hidden="true">🎮</span>
+                        <span class="logo-text">Cyber<span class="logo-accent">Zone</span></span>
+                    </div>
+                    <p class="footer__desc">Современный компьютерный клуб с мощными игровыми ПК, консолями и VIP-зонами. Играй, общайся, побеждай!</p>
+                    <div class="footer__social">
+                        <a href="#contacts" class="footer__social-link" aria-label="ВКонтакте">VK</a>
+                        <a href="#contacts" class="footer__social-link" aria-label="Telegram">TG</a>
+                        <a href="#contacts" class="footer__social-link" aria-label="YouTube">YT</a>
+                        <a href="#contacts" class="footer__social-link" aria-label="Discord">DS</a>
+                    </div>
+                </div>
+
+                <div class="footer__col">
+                    <h3 class="footer__title">Навигация</h3>
+                    <ul class="footer__links">
+                        <li><a href="#hero">Главная</a></li>
+                        <li><a href="#tariffs">Тарифы</a></li>
+                        <li><a href="#stations">Залы и оборудование</a></li>
+                        <li><a href="#booking">Бронирование</a></li>
+                        <li><a href="#reviews">Отзывы</a></li>
+                        <li><a href="#faq">Вопросы и ответы</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer__col">
+                    <h3 class="footer__title">Сервисы</h3>
+                    <ul class="footer__links">
+                        <li><a href="#tariffs">ПК Залы Standard</a></li>
+                        <li><a href="#tariffs">VIP Arena RTX 4090</a></li>
+                        <li><a href="#tariffs">Ночные пакеты</a></li>
+                        <li><a href="#tariffs">PlayStation 5 Lounge</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer__col">
+                    <h3 class="footer__title">Контакты</h3>
+                    <address class="footer__contacts">
+                        <p>📍 г. Москва, ул. Геймерская, д. 42 (м. Киберспортивная, 3 мин. пешком)</p>
+                        <p>📞 <a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
+                        <p>✉️ <a href="mailto:info@cyberzone.ru">info@cyberzone.ru</a></p>
+                        <p>🕐 Ежедневно: 10:00 — 02:00 (Ночь: 22:00 — 08:00)</p>
+                    </address>
+                </div>
+            </div>
+
+            <div class="footer__bottom">
+                <p>&copy; 2026 CyberZone — Компьютерный клуб. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальное окно корзины -->
+    <div class="cz-modal-backdrop" id="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+        <div class="cz-modal">
+            <div class="cz-modal__header">
+                <h2 id="cart-modal-title" style="margin: 0; font-size: 1.35rem; font-weight: 800;">🛒 Корзина</h2>
+                <button type="button" class="cz-modal__close" id="close-cart-btn" aria-label="Закрыть корзину">✕</button>
+            </div>
+            <div id="cart-modal-items"></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin: 20px 0;">
+                <span style="color: var(--cz-muted);">Итого к оплате:</span>
+                <strong id="cart-modal-total" style="font-size: 1.5rem; color: var(--cz-primary); font-variant-numeric: tabular-nums;">0 ₽</strong>
+            </div>
+            <button type="button" class="btn btn--primary btn--large" id="checkout-btn" style="width: 100%;">Оформить заказ</button>
+        </div>
+    </div>
+
+    <div class="cz-toast" id="cz-toast" role="status" aria-live="polite"></div>
+
+    <button class="back-to-top" id="back-to-top" aria-label="Вернуться наверх">↑</button>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/frontend.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <rect width="600" height="360" fill="#13161E"/>
+  <rect x="135" y="74" width="330" height="170" rx="12" fill="#0D0F14" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <circle cx="245" cy="159" r="30" fill="#161A23" stroke="#C8F946" stroke-width="2.5"/>
+  <circle cx="355" cy="159" r="30" fill="#161A23" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/>
+  <text x="245" y="165" text-anchor="middle" fill="#C8F946" font-family="Inter,Segoe UI,sans-serif" font-size="16" font-weight="800">4K</text>
+  <text x="355" y="165" text-anchor="middle" fill="#F4F6FA" font-family="Inter,Segoe UI,sans-serif" font-size="16" font-weight="800">PS5</text>
+  <text x="300" y="294" text-anchor="middle" fill="#F4F6FA" font-family="Inter,Segoe UI,sans-serif" font-size="22" font-weight="800">PS5 LOUNGE</text>
+  <text x="300" y="322" text-anchor="middle" fill="#98A1B3" font-family="Inter,Segoe UI,sans-serif" font-size="14">65" OLED · DualSense · до 4 чел.</text>
+</svg>

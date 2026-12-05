@@ -89,5 +89,13 @@
 9. `feedback` (id, name, email, phone, subject, message, is_read, created_at)
 10. `favorites` (id, user_id, product_id)
 
+---
+
+## 4. Автономная фронтенд-витрина (`frontend.html`)
+
+Для демонстрации UI/UX-редизайна без развёртывания локального сервера PHP/MySQL рядом с `index.php` предусмотрена автономная точка входа **`frontend.html`**:
+* Файл вынесен под отдельным именем `frontend.html`, чтобы при работе на Apache/OpenServer/XAMPP корневой маршрут `/` продолжал без конфликтов обслуживать динамический **`index.php`** (`DirectoryIndex`), а файлы `includes/header.php`, `includes/footer.php`, `catalog.php` и база MySQL оставались полностью нетронутыми.
+* Визуальный слой подключается через `assets/css/home.css`, графика хранится локально в `assets/images/*.svg`, а интерактивность (фильтры форматов, поиск, избранное, модальная корзина в `localStorage` и калькулятор бронирования) обслуживается модулем `assets/js/frontend.js` совместно с `assets/js/main.js`.
+
 *Архитектор и разработчик: Артур Маркосян*
 *Репозиторий проекта: [https://github.com/kharibik/cyberzone-club_by_Kharibik](https://github.com/kharibik/cyberzone-club_by_Kharibik)*

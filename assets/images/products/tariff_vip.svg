@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <rect width="600" height="360" fill="#141620"/>
+  <circle cx="480" cy="80" r="140" fill="#8A7CFF" opacity="0.08"/>
+  <rect x="130" y="68" width="340" height="190" rx="14" fill="#0D0F14" stroke="rgba(138,124,255,0.45)" stroke-width="2"/>
+  <text x="300" y="148" text-anchor="middle" fill="#F4F6FA" font-family="Inter,Segoe UI,sans-serif" font-size="30" font-weight="900">VIP ARENA</text>
+  <rect x="200" y="172" width="200" height="30" rx="15" fill="rgba(138,124,255,0.16)"/>
+  <text x="300" y="192" text-anchor="middle" fill="#C8F946" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" letter-spacing="1.5">RTX 4090 · OLED 280 HZ</text>
+  <text x="300" y="304" text-anchor="middle" fill="#98A1B3" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="600">Core i7-14700K · Noblechairs · Шумка</text>
+</svg>
