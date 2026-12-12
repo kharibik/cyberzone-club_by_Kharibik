@@ -32,7 +32,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <?php if (empty($orders)): ?>
         <div class="empty-state">
-            <div class="empty-state__icon">📦</div>
+            <div class="empty-state__icon"><span class="icon icon--cart" aria-hidden="true"></span></div>
             <h2 class="empty-state__title">У вас пока нет заказов</h2>
             <p class="empty-state__desc">Вы еще не приобретали услуги в нашем клубе. Ознакомьтесь с актуальными тарифами в каталоге!</p>
             <a href="/catalog.php" class="btn btn--primary">Перейти в каталог</a>

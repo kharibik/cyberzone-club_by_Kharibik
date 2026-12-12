@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CyberZone — современный компьютерный клуб с RTX 4080/4090, мониторами 280 Гц, PS5 и VIP-комнатами. Бронируйте место онлайн!">
+    <meta name="description" content="CyberZone — витрина компьютерного клуба с тарифами, игровыми залами, отзывами и локальным бронированием.">
     <title>CyberZone — Компьютерный клуб нового поколения</title>
     <link rel="icon" type="image/svg+xml" href="assets/images/icons/favicon.svg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="assets/js/theme.js"></script>
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/home.css">
 </head>
@@ -18,7 +17,7 @@
     <header class="header">
         <div class="container header__inner">
             <a href="#hero" class="header__logo">
-                <span class="logo-icon" aria-hidden="true">🎮</span>
+                <span class="logo-icon" aria-hidden="true"><span class="icon icon--game" aria-hidden="true"></span></span>
                 <span class="logo-text">Cyber<span class="logo-accent">Zone</span></span>
             </a>
 
@@ -39,18 +38,27 @@
                     <input type="search" id="fe-search-input" placeholder="Поиск тарифов..."
                            class="search-form__input" autocomplete="off"
                            aria-label="Поиск по сайту">
-                    <button type="submit" class="search-form__btn" aria-label="Искать">🔍</button>
+                    <button type="submit" class="search-form__btn" aria-label="Искать"><span class="icon icon--search" aria-hidden="true"></span></button>
                 </form>
             </div>
 
             <div class="header__actions">
-                <a href="#tariffs" id="header-fav-link" class="header__action-btn" title="Избранное" aria-label="Избранное">
-                    ❤️ <span class="badge" id="favorites-count" hidden>0</span>
-                </a>
-                <button type="button" class="header__action-btn header__cart-btn" id="open-cart-btn" title="Корзина" aria-label="Корзина">
-                    🛒 <span class="badge hidden" id="cart-badge">0</span>
+                <label class="header__action-btn theme-control" title="Тема оформления">
+                    <span class="icon icon--theme" aria-hidden="true"></span>
+                    <select data-theme-picker aria-label="Тема оформления">
+                        <option value="system">Как в системе</option>
+                        <option value="light">Светлая</option>
+                        <option value="dark">Тёмная</option>
+                    </select>
+                </label>
+                <button type="button" aria-pressed="false" id="header-fav-link" class="header__action-btn" title="Избранное" aria-label="Избранное">
+                    <span class="icon icon--heart" aria-hidden="true"></span> <span class="badge" id="favorites-count" hidden>0</span>
                 </button>
-                <a href="#booking" class="btn btn--primary btn--small">Забронировать</a>
+                <button type="button" class="header__action-btn header__cart-btn" id="open-cart-btn" title="Корзина" aria-label="Корзина">
+                    <span class="icon icon--cart" aria-hidden="true"></span> <span class="badge" id="cart-badge" hidden>0</span>
+                </button>
+                <button type="button" class="header__action-btn header__registration" data-open-account aria-haspopup="dialog" aria-controls="account-dialog" title="Регистрация" aria-label="Регистрация"><span class="icon icon--user" aria-hidden="true"></span><span class="header__registration-text" data-account-label>Регистрация</span></button>
+                <a href="#booking" class="btn btn--primary btn--small header-booking">Забронировать</a>
             </div>
 
             <button class="burger" id="burger-btn" aria-label="Открыть меню" aria-expanded="false">
@@ -75,7 +83,7 @@
                                     <h1 class="hero__title">Играй на максимуме в <span class="hero__highlight">CyberZone</span></h1>
                                     <p class="hero__desc">Топовое железо на базе Intel Core i7 и RTX 4080/4090, мониторы 280Hz, эргономичные кресла Noblechairs и неповторимая киберспортивная атмосфера.</p>
                                     <div class="hero__actions">
-                                        <a href="#booking" class="btn btn--primary btn--large">⚡ Забронировать ПК</a>
+                                        <a href="#booking" class="btn btn--primary btn--large"><span class="icon icon--bolt" aria-hidden="true"></span> Забронировать ПК</a>
                                         <a href="#tariffs" class="btn btn--outline btn--large">Смотреть тарифы</a>
                                     </div>
                                 </div>
@@ -93,8 +101,8 @@
                                     <h2 class="hero__title">Ночной пакет <span class="hero__highlight">CyberNight</span></h2>
                                     <p class="hero__desc">Нон-стоп катки с 22:00 до 08:00 по суперцене от 550 рублей. Заряжайся энергетиками и побеждай до самого утра!</p>
                                     <div class="hero__actions">
-                                        <a href="#tariffs" class="btn btn--primary btn--large">Выбрать ночной тариф</a>
-                                        <a href="#booking" class="btn btn--outline btn--large">Забронировать ночь</a>
+                                        <a href="#tariffs" data-show-category="night" class="btn btn--primary btn--large">Выбрать ночной тариф</a>
+                                        <a href="#booking" data-book-tariff="4" class="btn btn--outline btn--large">Выбрать пакет CyberNight</a>
                                     </div>
                                 </div>
                                 <div class="hero__banner">
@@ -111,7 +119,7 @@
                                     <h2 class="hero__title">Турнир по <span class="hero__highlight">Counter-Strike 2</span></h2>
                                     <p class="hero__desc">Регистрируйся соло или в составе команды 5x5. Проверь свой скилл на LAN-турнире в нашем клубе уже в эту субботу.</p>
                                     <div class="hero__actions">
-                                        <a href="#booking" class="btn btn--primary btn--large">Регистрация на турнир</a>
+                                        <a href="#contacts" class="btn btn--primary btn--large">Уточнить участие в турнире</a>
                                         <a href="#stations" class="btn btn--outline btn--large">Смотреть залы</a>
                                     </div>
                                 </div>
@@ -166,7 +174,7 @@
                 <div class="features-grid">
                     <div class="feature-card">
                         <div class="feature-card__top">
-                            <div class="feature-card__icon" aria-hidden="true">🖥️</div>
+                            <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--monitor" aria-hidden="true"></span></div>
                             <span class="feature-card__index">01</span>
                         </div>
                         <h3 class="feature-card__title">Топовое железо</h3>
@@ -174,7 +182,7 @@
                     </div>
                     <div class="feature-card">
                         <div class="feature-card__top">
-                            <div class="feature-card__icon" aria-hidden="true">⚡</div>
+                            <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--bolt" aria-hidden="true"></span></div>
                             <span class="feature-card__index">02</span>
                         </div>
                         <h3 class="feature-card__title">Оптоволокно 1 Гбит/с</h3>
@@ -182,7 +190,7 @@
                     </div>
                     <div class="feature-card">
                         <div class="feature-card__top">
-                            <div class="feature-card__icon" aria-hidden="true">🎧</div>
+                            <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--headphones" aria-hidden="true"></span></div>
                             <span class="feature-card__index">03</span>
                         </div>
                         <h3 class="feature-card__title">Про-периферия</h3>
@@ -190,7 +198,7 @@
                     </div>
                     <div class="feature-card">
                         <div class="feature-card__top">
-                            <div class="feature-card__icon" aria-hidden="true">👑</div>
+                            <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--crown" aria-hidden="true"></span></div>
                             <span class="feature-card__index">04</span>
                         </div>
                         <h3 class="feature-card__title">Изолированные VIP-залы</h3>
@@ -198,7 +206,7 @@
                     </div>
                     <div class="feature-card">
                         <div class="feature-card__top">
-                            <div class="feature-card__icon" aria-hidden="true">🎮</div>
+                            <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--game" aria-hidden="true"></span></div>
                             <span class="feature-card__index">05</span>
                         </div>
                         <h3 class="feature-card__title">Зона PlayStation 5</h3>
@@ -206,7 +214,7 @@
                     </div>
                     <div class="feature-card">
                         <div class="feature-card__top">
-                            <div class="feature-card__icon" aria-hidden="true">🍔</div>
+                            <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--burger" aria-hidden="true"></span></div>
                             <span class="feature-card__index">06</span>
                         </div>
                         <h3 class="feature-card__title">Снек-бар и кухня</h3>
@@ -269,7 +277,8 @@
                         <button type="button" class="filter-tab" data-category="snack">Снек-бар</button>
                     </div>
                     <div class="toolbar-right">
-                        <button type="button" class="fav-filter-chip" id="fav-filter-chip" title="Показать только избранные">❤️ Избранное</button>
+                        <button type="button" class="fav-filter-chip" id="fav-filter-chip" title="Показать только избранное" aria-pressed="false"><span class="icon icon--heart" aria-hidden="true"></span> Избранное</button>
+                        <button type="button" class="fav-filter-chip" id="long-filter-chip" aria-pressed="false"><span class="icon icon--clock" aria-hidden="true"></span> Больше часа</button>
                         <select id="fe-sort-select" class="catalog-sort" aria-label="Сортировка тарифов">
                             <option value="popular">Сначала популярные</option>
                             <option value="price_asc">Сначала дешевле</option>
@@ -326,7 +335,8 @@
                         <h3 class="zone-card__title">Bootcamp &amp; PS5 Lounge</h3>
                         <p class="zone-card__specs">Закрытая комната на 5 ПК для команд и лаунж-диваны с PlayStation 5 на 65" 4K OLED экранах</p>
                         <div class="zone-card__footer">
-                            <a href="#booking" class="btn btn--outline btn--block" data-book-zone="bootcamp">Выбрать Bootcamp / PS5</a>
+                            <a href="#booking" class="btn btn--outline btn--block" data-book-zone="bootcamp">Выбрать Bootcamp</a>
+                            <a href="#booking" class="btn btn--outline btn--block" data-book-zone="ps5">Выбрать PlayStation 5</a>
                         </div>
                     </article>
                 </div>
@@ -339,7 +349,7 @@
                             <h3 class="location-card__title">CyberZone — г. Москва</h3>
                             <span class="location-card__metro">Ⓜ Киберспортивная, 3 мин. пешком</span>
                         </div>
-                        <p class="location-card__address">📍 г. Москва, ул. Геймерская, д. 42 · 📞 <a href="tel:+74951234567" style="color: var(--cz-text); font-weight: 600;">+7 (495) 123-45-67</a></p>
+                        <p class="location-card__address"><span class="icon icon--pin" aria-hidden="true"></span> г. Москва, ул. Геймерская, д. 42 · <span class="icon icon--phone" aria-hidden="true"></span> <a href="tel:+74951234567" style="color: var(--cz-text); font-weight: 600;">+7 (495) 123-45-67</a></p>
                         <div class="location-card__chips">
                             <span class="location-chip">RTX 4070 / 4090</span>
                             <span class="location-chip">Мониторы 240–280 Гц</span>
@@ -349,26 +359,25 @@
                         </div>
                     </div>
                     <div class="location-card__actions">
-                        <span class="location-card__hours">🕐 Ежедневно: 10:00 — 02:00 (Ночь: 22:00 — 08:00)</span>
+                        <span class="location-card__hours"><span class="icon icon--clock" aria-hidden="true"></span> Ежедневно: 10:00 — 02:00 (Ночь: 22:00 — 08:00)</span>
                         <a href="#booking" class="btn btn--primary btn--large">Забронировать место</a>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Онлайн-бронирование -->
+        <!-- Бронирование -->
         <section id="booking" class="section" aria-labelledby="booking-title">
             <div class="container">
                 <div class="section__header">
                     <div class="section__header-text">
-                        <span class="section__eyebrow">Быстрая бронь · Онлайн 24/7</span>
-                        <h2 id="booking-title" class="section__title">Онлайн-бронирование</h2>
+                        <h2 id="booking-title" class="section__title">Бронирование</h2>
                         <p class="section__subtitle">Зафиксируйте удобное время и зал за пару кликов — место будет ждать вас к приходу</p>
                     </div>
                 </div>
 
                 <div class="booking-panel">
-                    <form id="fe-booking-form" class="booking-form-grid" novalidate>
+                    <form id="fe-booking-form" class="booking-form-grid">
                         <div>
                             <label class="cz-label" for="booking-zone">Игровая зона</label>
                             <select id="booking-zone" class="cz-select">
@@ -380,7 +389,7 @@
                         </div>
                         <div>
                             <label class="cz-label" for="booking-hours">Количество часов</label>
-                            <input type="number" id="booking-hours" class="cz-input" min="1" max="12" value="3">
+                            <input type="number" id="booking-hours" class="cz-input" min="1" max="12" value="3" required>
                             <div class="quick-hours" aria-label="Быстрый выбор часов">
                                 <button type="button" class="quick-hour-btn" data-hours="1">1 ч</button>
                                 <button type="button" class="quick-hour-btn active" data-hours="3">3 ч</button>
@@ -396,18 +405,11 @@
                             <label class="cz-label" for="booking-time">Время начала</label>
                             <input type="time" id="booking-time" class="cz-input" value="18:00" required>
                         </div>
-                        <div>
-                            <label class="cz-label" for="booking-name">Ваше имя</label>
-                            <input type="text" id="booking-name" class="cz-input" placeholder="Например, Артур" required>
-                        </div>
-                        <div>
-                            <label class="cz-label" for="booking-phone">Телефон для связи</label>
-                            <input type="tel" id="booking-phone" class="cz-input" placeholder="+7 (999) 123-45-67" required>
-                        </div>
                         <div class="form-group--full">
-                            <button type="submit" class="btn btn--primary btn--large" style="width: 100%;">⚡ Забронировать место</button>
+                            <button type="submit" class="btn btn--primary btn--large" style="width: 100%;"><span class="icon icon--calendar" aria-hidden="true"></span> Сохранить бронь</button>
+                            <p class="form-note">Бронь хранится в этом браузере.</p>
                         </div>
-                        <div id="booking-result" class="form-group--full" hidden style="padding: 14px 18px; border-radius: 10px; border: 1px solid rgba(200, 249, 70, 0.35); background: rgba(200, 249, 70, 0.1); color: var(--cz-primary);"></div>
+                        <div id="booking-result" class="form-group--full booking-result" role="status" hidden></div>
                     </form>
 
                     <div class="booking-summary">
@@ -421,7 +423,6 @@
                                 <span style="color: var(--cz-muted); font-size: 0.92rem;">Предварительная сумма:</span>
                                 <strong id="booking-summary-price" class="booking-summary__price">450 ₽</strong>
                             </div>
-                            <p style="color: var(--cz-muted); font-size: 0.85rem; line-height: 1.55; margin: 14px 0 0;">Оплата на месте у администратора или онлайн. При первом визите — энергетик в подарок!</p>
                         </div>
                     </div>
                 </div>
@@ -438,7 +439,7 @@
                         <p class="section__subtitle">Честные мнения гостей, которые регулярно выбирают CyberZone для каток и турниров</p>
                     </div>
                 </div>
-                <div class="grid-cards">
+                <div class="grid-cards" id="fe-reviews-list">
                     <article class="review-card">
                         <div class="review-card__header">
                             <strong class="review-card__author">Алексей К.</strong>
@@ -473,6 +474,31 @@
                         <span class="review-card__date">Неделю назад</span>
                     </article>
                 </div>
+                <details class="review-card review-form">
+                    <summary>Оставить отзыв</summary>
+                    <form id="fe-review-form" class="booking-form-grid">
+                        <div>
+                            <label class="cz-label" for="fe-review-name">Имя</label>
+                            <input class="cz-input" id="fe-review-name" name="name" required minlength="2" maxlength="60">
+                        </div>
+                        <div>
+                            <label class="cz-label" for="fe-review-rating">Оценка</label>
+                            <select class="cz-select" id="fe-review-rating" name="rating">
+                                <option value="5">5 из 5</option><option value="4">4 из 5</option>
+                                <option value="3">3 из 5</option><option value="2">2 из 5</option><option value="1">1 из 5</option>
+                            </select>
+                        </div>
+                        <div class="form-group--full">
+                            <label class="cz-label" for="fe-review-text">Ваш отзыв</label>
+                            <textarea class="cz-input" id="fe-review-text" name="text" required minlength="5" maxlength="1000" rows="4"></textarea>
+                        </div>
+                        <div class="form-group--full">
+                            <button type="submit" class="btn btn--primary">Сохранить отзыв</button>
+                            <p class="form-note">Отзыв сохранится в этом браузере.</p>
+                            <p id="fe-review-status" class="form-note" role="status"></p>
+                        </div>
+                    </form>
+                </details>
             </div>
         </section>
 
@@ -537,7 +563,7 @@
                                 <span class="accordion-arrow" aria-hidden="true">▼</span>
                             </button>
                             <div class="accordion-body">
-                                <p>Оформите бронирование онлайн прямо на этой странице в разделе «Бронирование» или позвоните администратору по телефону +7 (495) 123-45-67.</p>
+                                <p>Выберите зону и сохраните время игры в разделе «Бронирование». Уточнить наличие места в клубе можно по телефону <a href="tel:+74951234567">+7 (495) 123-45-67</a>.</p>
                             </div>
                         </div>
                     </div>
@@ -550,8 +576,7 @@
             <div class="container">
                 <div class="cta-studio-box">
                     <h2 class="section__title" style="margin-bottom: 16px;">Готов ворваться в игру?</h2>
-                    <p class="section__subtitle" style="max-width: 580px; margin: 0 auto 28px;">Забронируй ПК в зале Standard или VIP прямо сейчас и получи приветственный энергетик в подарок при первом посещении!</p>
-                    <a href="#booking" class="btn btn--primary btn--large">Забронировать игровое место</a>
+                    <a href="#booking" class="btn btn--primary btn--large">Выбрать игровое место и время</a>
                 </div>
             </div>
         </section>
@@ -563,16 +588,10 @@
             <div class="footer__grid">
                 <div class="footer__col">
                     <div class="footer__logo">
-                        <span class="logo-icon" aria-hidden="true">🎮</span>
+                        <span class="logo-icon" aria-hidden="true"><span class="icon icon--game" aria-hidden="true"></span></span>
                         <span class="logo-text">Cyber<span class="logo-accent">Zone</span></span>
                     </div>
                     <p class="footer__desc">Современный компьютерный клуб с мощными игровыми ПК, консолями и VIP-зонами. Играй, общайся, побеждай!</p>
-                    <div class="footer__social">
-                        <a href="#contacts" class="footer__social-link" aria-label="ВКонтакте">VK</a>
-                        <a href="#contacts" class="footer__social-link" aria-label="Telegram">TG</a>
-                        <a href="#contacts" class="footer__social-link" aria-label="YouTube">YT</a>
-                        <a href="#contacts" class="footer__social-link" aria-label="Discord">DS</a>
-                    </div>
                 </div>
 
                 <div class="footer__col">
@@ -581,6 +600,7 @@
                         <li><a href="#hero">Главная</a></li>
                         <li><a href="#tariffs">Тарифы</a></li>
                         <li><a href="#stations">Залы и оборудование</a></li>
+                        <li><button type="button" class="footer__link-button" data-open-account data-account-label aria-haspopup="dialog" aria-controls="account-dialog">Регистрация</button></li>
                         <li><a href="#booking">Бронирование</a></li>
                         <li><a href="#reviews">Отзывы</a></li>
                         <li><a href="#faq">Вопросы и ответы</a></li>
@@ -590,20 +610,20 @@
                 <div class="footer__col">
                     <h3 class="footer__title">Сервисы</h3>
                     <ul class="footer__links">
-                        <li><a href="#tariffs">ПК Залы Standard</a></li>
-                        <li><a href="#tariffs">VIP Arena RTX 4090</a></li>
-                        <li><a href="#tariffs">Ночные пакеты</a></li>
-                        <li><a href="#tariffs">PlayStation 5 Lounge</a></li>
+                        <li><a href="#tariffs" data-show-category="pc">ПК Залы Standard</a></li>
+                        <li><a href="#tariffs" data-show-category="vip">VIP Arena RTX 4090</a></li>
+                        <li><a href="#tariffs" data-show-category="night">Ночные пакеты</a></li>
+                        <li><a href="#tariffs" data-show-category="ps5">PlayStation 5 Lounge</a></li>
                     </ul>
                 </div>
 
                 <div class="footer__col">
                     <h3 class="footer__title">Контакты</h3>
                     <address class="footer__contacts">
-                        <p>📍 г. Москва, ул. Геймерская, д. 42 (м. Киберспортивная, 3 мин. пешком)</p>
-                        <p>📞 <a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
-                        <p>✉️ <a href="mailto:info@cyberzone.ru">info@cyberzone.ru</a></p>
-                        <p>🕐 Ежедневно: 10:00 — 02:00 (Ночь: 22:00 — 08:00)</p>
+                        <p><span class="icon icon--pin" aria-hidden="true"></span> г. Москва, ул. Геймерская, д. 42 (м. Киберспортивная, 3 мин. пешком)</p>
+                        <p><span class="icon icon--phone" aria-hidden="true"></span> <a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
+                        <p><span class="icon icon--mail" aria-hidden="true"></span> <a href="mailto:info@cyberzone.ru">info@cyberzone.ru</a></p>
+                        <p><span class="icon icon--clock" aria-hidden="true"></span> Ежедневно: 10:00 — 02:00 (Ночь: 22:00 — 08:00)</p>
                     </address>
                 </div>
             </div>
@@ -615,26 +635,65 @@
     </footer>
 
     <!-- Модальное окно корзины -->
-    <div class="cz-modal-backdrop" id="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+    <dialog class="cz-dialog" id="cart-modal" aria-labelledby="cart-modal-title">
         <div class="cz-modal">
             <div class="cz-modal__header">
-                <h2 id="cart-modal-title" style="margin: 0; font-size: 1.35rem; font-weight: 800;">🛒 Корзина</h2>
+                <h2 id="cart-modal-title" style="margin: 0; font-size: 1.35rem; font-weight: 800;"><span class="icon icon--cart" aria-hidden="true"></span> Корзина</h2>
                 <button type="button" class="cz-modal__close" id="close-cart-btn" aria-label="Закрыть корзину">✕</button>
             </div>
             <div id="cart-modal-items"></div>
             <div style="display: flex; align-items: center; justify-content: space-between; margin: 20px 0;">
-                <span style="color: var(--cz-muted);">Итого к оплате:</span>
+                <span style="color: var(--cz-muted);">Стоимость заказа</span>
                 <strong id="cart-modal-total" style="font-size: 1.5rem; color: var(--cz-primary); font-variant-numeric: tabular-nums;">0 ₽</strong>
             </div>
-            <button type="button" class="btn btn--primary btn--large" id="checkout-btn" style="width: 100%;">Оформить заказ</button>
+            <button type="button" class="btn btn--primary btn--large" id="checkout-btn" style="width: 100%;">Сохранить пробный заказ</button>
+            <a href="#tariffs" id="cart-to-tariffs" class="btn btn--outline btn--block">Перейти к тарифам</a>
         </div>
-    </div>
+    </dialog>
+    <dialog class="cz-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+        <div class="cz-modal">
+            <div class="cz-modal__header">
+                <h2 id="account-dialog-title">Регистрация</h2>
+                <form method="dialog"><button class="cz-modal__close" aria-label="Закрыть">✕</button></form>
+            </div>
+            <form id="account-form" class="account-form" method="dialog">
+                <p class="form-note">Профиль хранится в этом браузере. Для регистрации подойдёт тестовый e-mail.</p>
+                <div id="account-name-field">
+                    <label class="cz-label" for="account-name">Имя</label>
+                    <input class="cz-input" id="account-name" name="name" autocomplete="name" required minlength="2" maxlength="60">
+                </div>
+                <div>
+                    <label class="cz-label" for="account-email">E-mail</label>
+                    <input class="cz-input" id="account-email" name="email" type="email" autocomplete="username" required maxlength="254">
+                </div>
+                <div>
+                    <label class="cz-label" for="account-password">Пароль</label>
+                    <input class="cz-input" id="account-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+                    <p class="form-note" id="account-password-hint">Минимум 8 символов.</p>
+                </div>
+                <div class="dialog-actions">
+                    <button class="btn btn--primary" id="account-submit" type="submit">Зарегистрироваться</button>
+                    <button class="btn btn--outline" id="account-switch" type="button">У меня есть профиль</button>
+                </div>
+            </form>
+            <div id="account-profile" hidden>
+                <p class="account-profile__name" id="account-profile-name"></p>
+                <p class="form-note" id="account-profile-email"></p>
+                <div class="dialog-actions">
+                    <a class="btn btn--primary" id="account-booking-link" href="#booking">Перейти к бронированию</a>
+                    <button type="button" class="btn btn--outline" id="account-signout">Выйти</button>
+                </div>
+            </div>
+            <p class="form-note" id="account-status" role="status"></p>
+        </div>
+    </dialog>
 
     <div class="cz-toast" id="cz-toast" role="status" aria-live="polite"></div>
 
-    <button class="back-to-top" id="back-to-top" aria-label="Вернуться наверх">↑</button>
+    <button class="back-to-top" id="back-to-top" aria-label="Вернуться наверх"><span class="icon icon--up" aria-hidden="true"></span></button>
 
     <script src="assets/js/main.js"></script>
     <script src="assets/js/frontend.js"></script>
+    <script src="assets/js/local-account.js"></script>
 </body>
 </html>

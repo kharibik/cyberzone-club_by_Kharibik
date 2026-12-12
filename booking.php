@@ -8,62 +8,101 @@ require_once __DIR__ . '/init.php';
 
 require_login();
 
-$user = get_current_user_data();
+$user_id = get_current_user_id();
+$extra_js = '/assets/js/booking-draft.js';
 $stations = queryAll("SELECT * FROM stations WHERE is_available = 1 ORDER BY zone, id");
 $tariffs = queryAll("SELECT * FROM products WHERE is_available = 1 AND duration_hours IS NOT NULL ORDER BY price ASC");
 
 $error = '';
 $selected_station = (int)($_GET['station_id'] ?? 0);
 $selected_tariff = (int)($_GET['tariff_id'] ?? 0);
-$date = date('Y-m-d');
+$club_timezone = new DateTimeZone('Europe/Moscow');
+$now = new DateTimeImmutable('now', $club_timezone);
+$today = $now->format('Y-m-d');
+$date = $today;
 $time_start = '18:00';
+$is_post = $_SERVER['REQUEST_METHOD'] === 'POST';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($is_post) {
     if (!verify_csrf_token($_POST[CSRF_TOKEN_NAME] ?? null)) {
         $error = 'Ошибка безопасности (CSRF). Обновите страницу.';
     } else {
-        $station_id = (int)($_POST['station_id'] ?? 0);
-        $tariff_id = (int)($_POST['tariff_id'] ?? 0);
+        $selected_station = (int)($_POST['station_id'] ?? 0);
+        $selected_tariff = (int)($_POST['tariff_id'] ?? 0);
         $date = clean_input($_POST['date'] ?? '');
         $time_start = clean_input($_POST['time_start'] ?? '');
 
-        if ($station_id <= 0) {
+        $start = preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/D', "$date $time_start")
+            ? DateTimeImmutable::createFromFormat('!Y-m-d H:i', "$date $time_start", $club_timezone)
+            : false;
+        if ($selected_station <= 0) {
             $error = 'Выберите игровой компьютер или консоль.';
-        } elseif ($tariff_id <= 0) {
+        } elseif ($selected_tariff <= 0) {
             $error = 'Выберите желаемый тариф времени.';
-        } elseif (empty($date) || $date < date('Y-m-d')) {
-            $error = 'Выберите корректную дату бронирования (не ранее сегодня).';
-        } elseif (empty($time_start)) {
-            $error = 'Укажите время начала сессии.';
+        } elseif (!$start || $start->format('Y-m-d H:i') !== "$date $time_start" || $start <= $now) {
+            $error = 'Выберите корректную дату и время в будущем.';
         } else {
-            $tariff = queryOne("SELECT * FROM products WHERE id = ?", [$tariff_id]);
-            $hours = (float)($tariff['duration_hours'] ?? 1);
-            $start_dt = strtotime("$date $time_start:00");
-            $end_dt = $start_dt + (int)($hours * 3600);
-            $time_end = date('H:i:s', $end_dt);
+            $db = getDB();
+            try {
+                $db->beginTransaction();
+                // Запросы на одно место проверяют интервалы по очереди.
+                $station = $db->prepare('SELECT id FROM stations WHERE id = ? AND is_available = 1 FOR UPDATE');
+                $station->execute([$selected_station]);
+                $tariff = $db->prepare('SELECT duration_hours FROM products WHERE id = ? AND is_available = 1');
+                $tariff->execute([$selected_tariff]);
+                $minutes = (int) round((float)$tariff->fetchColumn() * 60);
+                if (!$station->fetchColumn()) {
+                    $error = 'Выбранное место недоступно.';
+                } elseif ($minutes < 1 || $minutes > 24 * 60) {
+                    $error = 'Выбранный тариф недоступен для бронирования.';
+                } else {
+                    $end = $start->add(new DateInterval('PT' . $minutes . 'M'));
+                    $conflict = $db->prepare("
+                        SELECT id FROM bookings
+                        WHERE station_number = ?
+                          AND date BETWEEN ? AND ?
+                          AND status IN ('pending', 'confirmed', 'active')
+                          AND TIMESTAMP(date, time_start) < ?
+                          AND TIMESTAMP(
+                              CASE WHEN time_end <= time_start THEN DATE_ADD(date, INTERVAL 1 DAY) ELSE date END,
+                              time_end
+                          ) > ?
+                        LIMIT 1 FOR UPDATE
+                    ");
+                    $conflict->execute([
+                        $selected_station,
+                        $start->modify('-1 day')->format('Y-m-d'),
+                        $end->format('Y-m-d'),
+                        $end->format('Y-m-d H:i:s'),
+                        $start->format('Y-m-d H:i:s')
+                    ]);
 
-            // Проверка занятости места на выбранное время
-            $conflict = queryOne("
-                SELECT id FROM bookings 
-                WHERE station_number = ? AND date = ? AND status IN ('pending', 'confirmed') 
-                AND ((time_start <= ? AND time_end > ?) OR (time_start < ? AND time_end >= ?))
-            ", [$station_id, $date, "$time_start:00", "$time_start:00", $time_end, $time_end]);
+                    if ($conflict->fetchColumn()) {
+                        $error = 'Место уже занято на это время. Выберите другое место или время.';
+                    } else {
+                        $insert = $db->prepare("
+                            INSERT INTO bookings (user_id, station_number, date, time_start, time_end, tariff_id, status)
+                            VALUES (?, ?, ?, ?, ?, ?, 'confirmed')
+                        ");
+                        $insert->execute([
+                            $user_id, $selected_station, $date, $start->format('H:i:s'),
+                            $end->format('H:i:s'), $selected_tariff
+                        ]);
+                    }
+                }
+                if ($error) {
+                    $db->rollBack();
+                } else {
+                    $db->commit();
+                }
+            } catch (PDOException $exception) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+                handle_db_error($exception);
+            }
 
-            if ($conflict) {
-                $error = 'Выбранное место уже забронировано на этот временной интервал. Выберите другое место или время.';
-            } else {
-                insertAndGetId("
-                    INSERT INTO bookings (user_id, station_number, date, time_start, time_end, tariff_id, status, created_at) 
-                    VALUES (?, ?, ?, ?, ?, ?, 'confirmed', NOW())
-                ", [
-                    get_current_user_id(),
-                    $station_id,
-                    $date,
-                    "$time_start:00",
-                    $time_end,
-                    $tariff_id
-                ]);
-
+            if (!$error) {
                 set_flash_message('success', 'Игровое место успешно забронировано!');
                 redirect('/my-bookings.php');
             }
@@ -85,7 +124,8 @@ require_once __DIR__ . '/includes/header.php';
             </div>
         <?php endif; ?>
 
-        <form action="/booking.php" method="POST" id="booking-form">
+        <form action="/booking.php" method="POST" id="booking-form"
+              data-draft-user="<?= $user_id ?>" data-restore-draft="<?= $is_post ? 'false' : 'true' ?>">
             <?= csrf_field() ?>
 
             <!-- Выбор места / станции -->
@@ -118,7 +158,7 @@ require_once __DIR__ . '/includes/header.php';
                 <!-- Дата -->
                 <div class="form-group">
                     <label for="book-date" class="form-label form-label--required">Дата посещения</label>
-                    <input type="date" name="date" id="book-date" class="form-input" min="<?= date('Y-m-d') ?>" value="<?= e($date) ?>" required>
+                    <input type="date" name="date" id="book-date" class="form-input" min="<?= $today ?>" value="<?= e($date) ?>" required>
                 </div>
 
                 <!-- Время начала -->
@@ -129,7 +169,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <div style="background:var(--bg-input); padding:16px; border-radius:var(--radius-md); margin-bottom:24px; font-size:0.9rem; color:var(--text-secondary);">
-                ℹ️ Бронь держится в течение 15 минут от указанного времени начала сессии. Оплата производится на месте администратору или онлайн.
+                <span class="icon icon--info" aria-hidden="true"></span> Бронь держится в течение 15 минут от указанного времени начала сессии. Оплата производится на месте администратору или онлайн.
             </div>
 
             <button type="submit" class="btn btn--primary btn--large btn--block">

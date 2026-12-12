@@ -141,6 +141,48 @@ function require_guest(): void
     }
 }
 
+function local_return_url(mixed $value, string $fallback): string
+{
+    if (!is_string($value) || !preg_match('~^/(?!/)~', $value)
+        || str_contains($value, '\\') || preg_match('/[\x00-\x20\x7f]/', $value)) {
+        return $fallback;
+    }
+
+    return $value;
+}
+
+function favorite_product_ids(): array
+{
+    if (!is_logged_in()) {
+        return [];
+    }
+
+    $rows = queryAll('SELECT product_id FROM favorites WHERE user_id = ?', [get_current_user_id()]);
+    return array_map('intval', array_column($rows, 'product_id'));
+}
+
+function render_favorite_button(int $product_id, bool $is_favorite): void
+{
+    $return_url = local_return_url($_SERVER['REQUEST_URI'] ?? null, '/catalog.php');
+    $label = $is_favorite ? 'Убрать из избранного' : 'Добавить в избранное';
+    ?>
+    <?php if (is_logged_in()): ?>
+        <form action="/favorites.php" method="POST">
+            <?= csrf_field() ?>
+            <input type="hidden" name="product_id" value="<?= $product_id ?>">
+            <input type="hidden" name="return_url" value="<?= e($return_url) ?>">
+            <input type="hidden" name="action" value="<?= $is_favorite ? 'remove' : 'add' ?>">
+            <button type="submit" class="card__favorite-btn" title="<?= e($label) ?>" aria-label="<?= e($label) ?>" aria-pressed="<?= $is_favorite ? 'true' : 'false' ?>">
+                <span class="icon icon--heart" aria-hidden="true"></span>
+            </button>
+        </form>
+    <?php else: ?>
+        <a href="/login.php?redirect=<?= urlencode($return_url) ?>" class="card__favorite-btn" title="Войти, чтобы добавить в избранное" aria-label="Войти, чтобы добавить в избранное">
+            <span class="icon icon--heart" aria-hidden="true"></span>
+        </a>
+    <?php endif;
+}
+
 // ============================================================
 // Защита от межсайтовой подделки запроса (CSRF)
 // ============================================================
@@ -494,11 +536,20 @@ function render_stars(float $rating): string
  */
 function get_product_image(?string $image): string
 {
-    if (!empty($image) && file_exists(ROOT_DIR . '/uploads/products/' . $image)) {
-        return '/uploads/products/' . e($image);
+    $filename = basename($image ?? '');
+    if ($filename !== '' && is_file(ROOT_DIR . '/uploads/products/' . $filename)) {
+        return '/uploads/products/' . rawurlencode($filename);
     }
-    if (!empty($image) && file_exists(ROOT_DIR . '/assets/images/products/' . $image)) {
-        return '/assets/images/products/' . e($image);
+    if ($filename !== '' && is_file(ROOT_DIR . '/assets/images/products/' . $filename)) {
+        return '/assets/images/products/' . rawurlencode($filename);
     }
-    return '/assets/images/products/default.jpg';
+
+    $artwork = match (true) {
+        str_starts_with($filename, 'tariff_vip') => 'vip',
+        $filename === 'tariff_night.jpg' => 'night',
+        $filename === 'tariff_console_1h.jpg' => 'ps5',
+        str_starts_with($filename, 'tariff_') => 'standard',
+        default => null,
+    };
+    return $artwork ? '/assets/images/products/tariff_' . $artwork . '.svg' : '/assets/images/icons/favicon.svg';
 }

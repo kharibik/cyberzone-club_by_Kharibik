@@ -15,7 +15,7 @@ require_once __DIR__ . '/includes/header.php';
         Похоже, данный URL-адрес был перемещен, удален или никогда не существовал в нашем клубе. Не расстраивайтесь, возвращайтесь на главную!
     </p>
     <div style="display:flex; justify-content:center; gap:16px;">
-        <a href="/" class="btn btn--primary btn--large">🎮 На главную</a>
+        <a href="/" class="btn btn--primary btn--large"><span class="icon icon--game" aria-hidden="true"></span> На главную</a>
         <a href="/catalog.php" class="btn btn--outline btn--large">Каталог тарифов</a>
     </div>
 </div>

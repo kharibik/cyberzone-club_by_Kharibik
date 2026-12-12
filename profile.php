@@ -81,19 +81,19 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Быстрые ссылки -->
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:20px; margin-bottom:40px;">
         <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:20px; text-align:center;">
-            <div style="font-size:2rem; margin-bottom:6px;">📦</div>
+            <div style="font-size:2rem; margin-bottom:6px;"><span class="icon icon--cart" aria-hidden="true"></span></div>
             <h2 style="font-size:1.1rem; margin-bottom:4px; font-weight:700;">Мои заказы</h2>
             <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:12px;">Оформлено: <?= $orders_count ?></p>
             <a href="/orders.php" class="btn btn--outline btn--small">Посмотреть</a>
         </div>
         <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:20px; text-align:center;">
-            <div style="font-size:2rem; margin-bottom:6px;">📅</div>
+            <div style="font-size:2rem; margin-bottom:6px;"><span class="icon icon--calendar" aria-hidden="true"></span></div>
             <h2 style="font-size:1.1rem; margin-bottom:4px; font-weight:700;">Бронирования</h2>
             <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:12px;">Активных броней: <?= $bookings_count ?></p>
             <a href="/my-bookings.php" class="btn btn--outline btn--small">Посмотреть</a>
         </div>
         <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:20px; text-align:center;">
-            <div style="font-size:2rem; margin-bottom:6px;">❤️</div>
+            <div style="font-size:2rem; margin-bottom:6px;"><span class="icon icon--heart" aria-hidden="true"></span></div>
             <h2 style="font-size:1.1rem; margin-bottom:4px; font-weight:700;">Избранное</h2>
             <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:12px;">Сохраненные тарифы</p>
             <a href="/favorites.php" class="btn btn--outline btn--small">Перейти</a>

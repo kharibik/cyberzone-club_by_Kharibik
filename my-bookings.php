@@ -41,7 +41,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <?php if (empty($bookings)): ?>
         <div class="empty-state">
-            <div class="empty-state__icon">📅</div>
+            <div class="empty-state__icon"><span class="icon icon--calendar" aria-hidden="true"></span></div>
             <h2 class="empty-state__title">Бронирований пока нет</h2>
             <p class="empty-state__desc">Забронируйте любимое игровое место заранее, чтобы оно гарантированно ждало вас!</p>
             <a href="/booking.php" class="btn btn--primary">Забронировать ПК</a>
@@ -68,13 +68,18 @@ require_once __DIR__ . '/includes/header.php';
                             <td><strong><?= e($b['station_name']) ?></strong></td>
                             <td><span class="badge badge--popular"><?= e($b['zone']) ?></span></td>
                             <td><?= e(date('d.m.Y', strtotime($b['date']))) ?></td>
-                            <td><?= e(substr($b['time_start'], 0, 5)) ?> — <?= e(substr($b['time_end'], 0, 5)) ?></td>
+                        <td>
+                            <?= e(substr($b['time_start'], 0, 5)) ?> — <?= e(substr($b['time_end'], 0, 5)) ?>
+                            <?= $b['time_end'] <= $b['time_start'] ? ' (следующий день)' : '' ?>
+                        </td>
                             <td><?= e($b['tariff_name'] ?? 'Часовой') ?></td>
                             <td>
                                 <?php if ($b['status'] === 'confirmed'): ?>
                                     <span class="badge" style="background:var(--success); color:#000;">Подтверждена</span>
                                 <?php elseif ($b['status'] === 'pending'): ?>
                                     <span class="badge" style="background:var(--warning); color:#000;">Ожидает</span>
+                                <?php elseif ($b['status'] === 'active'): ?>
+                                    <span class="badge" style="background:var(--info); color:#000;">Идёт сессия</span>
                                 <?php elseif ($b['status'] === 'completed'): ?>
                                     <span class="badge" style="background:var(--info); color:#000;">Завершена</span>
                                 <?php else: ?>

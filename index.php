@@ -8,10 +8,11 @@ $popular_tariffs = queryAll("
     SELECT p.*, c.name AS category_name 
     FROM products p 
     JOIN categories c ON p.category_id = c.id 
-    WHERE p.is_available = 1 
-    ORDER BY p.popularity DESC 
+    WHERE p.is_available = 1 AND p.duration_hours IS NOT NULL
+    ORDER BY p.popularity DESC, p.id ASC
     LIMIT 4
 ");
+$favorite_ids = favorite_product_ids();
 
 // Получаем последние промодерированные отзывы (3 позиции)
 $latest_reviews = queryAll("
@@ -40,12 +41,12 @@ require_once __DIR__ . '/includes/header.php';
                             <h1 class="hero__title">Играй на максимуме в <span class="hero__highlight">CyberZone</span></h1>
                             <p class="hero__desc">Топовое железо на базе Intel Core i7 и RTX 4080, мониторы 280Hz, эргономичные кресла Noblechairs и неповторимая киберспортивная атмосфера.</p>
                             <div class="hero__actions">
-                                <a href="/booking.php" class="btn btn--primary btn--large">⚡ Забронировать ПК</a>
+                                <a href="/booking.php" class="btn btn--primary btn--large"><span class="icon icon--bolt" aria-hidden="true"></span> Забронировать ПК</a>
                                 <a href="/catalog.php" class="btn btn--outline btn--large">Смотреть тарифы</a>
                             </div>
                         </div>
                         <div class="hero__banner">
-                            <img src="/assets/images/banners/slider_vip.jpg" alt="Игровая станция CyberZone с подсветкой и RTX 4090" class="card__img" style="position:static; height:340px; border-radius:12px;">
+                            <img src="/assets/images/banners/slider_vip.svg" alt="Игровая станция CyberZone с подсветкой и RTX 4090" class="card__img" style="position:static; height:340px; border-radius:12px;">
                         </div>
                     </div>
                 </div>
@@ -57,11 +58,11 @@ require_once __DIR__ . '/includes/header.php';
                             <h2 class="hero__title">Ночной пакет <span class="hero__highlight">CyberNight</span></h2>
                             <p class="hero__desc">Нон-стоп катки с 22:00 до 08:00 по суперцене от 500 рублей. Заряжайся энергетиками и побеждай до самого утра!</p>
                             <div class="hero__actions">
-                                <a href="/catalog.php?category=2" class="btn btn--secondary btn--large">Выбрать ночной тариф</a>
+                                <a href="/catalog.php?category=1&amp;long=1" class="btn btn--secondary btn--large">Посмотреть длительные тарифы</a>
                             </div>
                         </div>
                         <div class="hero__banner">
-                            <img src="/assets/images/banners/slider_night.jpg" alt="Ночная атмосфера компьютерного клуба CyberZone" class="card__img" style="position:static; height:340px; border-radius:12px;">
+                            <img src="/assets/images/banners/slider_night.svg" alt="Ночная атмосфера компьютерного клуба CyberZone" class="card__img" style="position:static; height:340px; border-radius:12px;">
                         </div>
                     </div>
                 </div>
@@ -77,7 +78,7 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                         </div>
                         <div class="hero__banner">
-                            <img src="/assets/images/banners/slider_cs2.jpg" alt="Турниры по киберспорту в клубе CyberZone" class="card__img" style="position:static; height:340px; border-radius:12px;">
+                            <img src="/assets/images/banners/slider_cs2.svg" alt="Турниры по киберспорту в клубе CyberZone" class="card__img" style="position:static; height:340px; border-radius:12px;">
                         </div>
                     </div>
                 </div>
@@ -99,32 +100,32 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-card__icon" aria-hidden="true">🖥️</div>
+                <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--monitor" aria-hidden="true"></span></div>
                 <h3 class="feature-card__title">Топовое железо</h3>
                 <p class="feature-card__desc">ПК на базе процессоров Intel Core i7 14-го поколения, видеокарт NVIDIA GeForce RTX 4080/4090 и 32 ГБ быстрой DDR5 памяти.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-card__icon" aria-hidden="true">⚡</div>
+                <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--bolt" aria-hidden="true"></span></div>
                 <h3 class="feature-card__title">Оптоволокно 1 Гбит/с</h3>
                 <p class="feature-card__desc">Выделенный стабильный интернет-канал с минимальным пингом до европейских и российских игровых серверов (ping &lt; 5 ms).</p>
             </div>
             <div class="feature-card">
-                <div class="feature-card__icon" aria-hidden="true">🎧</div>
+                <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--headphones" aria-hidden="true"></span></div>
                 <h3 class="feature-card__title">Про-периферия</h3>
                 <p class="feature-card__desc">Механические клавиатуры Dark Project, сверхточные мыши Logitech G Pro X Superlight и наушники HyperX Cloud II.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-card__icon" aria-hidden="true">👑</div>
+                <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--crown" aria-hidden="true"></span></div>
                 <h3 class="feature-card__title">Изолированные VIP-залы</h3>
                 <p class="feature-card__desc">Отдельные шумоизолированные буткемп-комнаты на 5 ПК для тренировок команд и стримов с климат-контролем.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-card__icon" aria-hidden="true">🎮</div>
+                <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--game" aria-hidden="true"></span></div>
                 <h3 class="feature-card__title">Зона PlayStation 5</h3>
                 <p class="feature-card__desc">Огромные 4K OLED панели 65 дюймов, консоли PS5 и топовые игры: EA FC 26, Mortal Kombat 1, UFC 5 и Gran Turismo.</p>
             </div>
             <div class="feature-card">
-                <div class="feature-card__icon" aria-hidden="true">🍔</div>
+                <div class="feature-card__icon" aria-hidden="true"><span class="icon icon--burger" aria-hidden="true"></span></div>
                 <h3 class="feature-card__title">Снек-бар и кухня</h3>
                 <p class="feature-card__desc">Горячая пицца, сэндвичи, кофе свежей обжарки и широкий ассортимент бодрящих энергетических напитков.</p>
             </div>
@@ -149,7 +150,7 @@ require_once __DIR__ . '/includes/header.php';
                         <?php elseif ($tariff['popularity'] >= 100): ?>
                             <span class="card__badge badge--popular">Хит</span>
                         <?php endif; ?>
-                        <button class="card__favorite-btn" data-id="<?= (int)$tariff['id'] ?>" title="В избранное" aria-label="Добавить в избранное">🤍</button>
+                        <?php render_favorite_button((int)$tariff['id'], in_array((int)$tariff['id'], $favorite_ids, true)); ?>
                     </div>
                     <div class="card__body">
                         <span class="card__category"><?= e($tariff['category_name']) ?></span>
@@ -162,7 +163,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <?= render_stars(get_product_rating($tariff['id'])) ?>
                             </div>
                             <?php if ($tariff['duration_hours']): ?>
-                                <span class="card__duration">⏱️ <?= e(format_duration($tariff['duration_hours'])) ?></span>
+                                <span class="card__duration"><span class="icon icon--clock" aria-hidden="true"></span> <?= e(format_duration($tariff['duration_hours'])) ?></span>
                             <?php endif; ?>
                         </div>
                         <div class="card__footer">
@@ -186,12 +187,15 @@ require_once __DIR__ . '/includes/header.php';
 </section>
 
 <!-- Отзывы гостей -->
-<section class="section section--darker" aria-labelledby="reviews-title">
+<section id="reviews" class="section section--darker" aria-labelledby="reviews-title">
     <div class="container">
         <div class="section__header">
             <h2 id="reviews-title" class="section__title">Отзывы наших игроков</h2>
             <p class="section__subtitle">Честные мнения гостей, которые регулярно выбирают CyberZone для каток и турниров</p>
         </div>
+        <?php if (!$latest_reviews): ?>
+            <p>Пока нет опубликованных отзывов.</p>
+        <?php endif; ?>
         <div class="grid-cards">
             <?php foreach ($latest_reviews as $rev): ?>
                 <div class="card" style="padding: 24px;">
@@ -200,7 +204,7 @@ require_once __DIR__ . '/includes/header.php';
                         <span style="color:#FFD700;"><?= render_stars($rev['rating']) ?></span>
                     </div>
                     <span style="color:var(--secondary); font-size:0.85rem; margin-bottom:8px; display:block;">
-                        Тариф: <?= e($rev['product_name']) ?>
+                        <a href="/product.php?id=<?= (int)$rev['product_id'] ?>#review-form"><?= e($rev['product_name']) ?></a>
                     </span>
                     <p style="color:var(--text-secondary); font-size:0.95rem; font-style:italic; line-height:1.6; margin-bottom:14px;">
                         "<?= e($rev['text']) ?>"
@@ -211,6 +215,7 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             <?php endforeach; ?>
         </div>
+        <p style="margin-top:24px;"><a href="/catalog.php" class="btn btn--outline">Выбрать тариф для отзыва</a></p>
     </div>
 </section>
 

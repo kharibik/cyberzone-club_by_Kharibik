@@ -16,6 +16,9 @@
 
     --cz-primary: #C8F946;
     --cz-primary-hover: #D6FC6E;
+    --cz-highlight: #C8F946;
+    --cz-highlight-hover: #D6FC6E;
+    --cz-header: rgba(13, 15, 20, 0.9);
     --cz-secondary: #8A7CFF;
 
     --cz-border: rgba(255, 255, 255, 0.08);
@@ -110,7 +113,7 @@ body {
 .section__eyebrow::before {
     width: 18px;
     height: 1px;
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     content: "";
 }
 
@@ -184,12 +187,12 @@ body {
 }
 
 .btn--primary {
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     color: #0D0F14;
 }
 
 .btn--primary:hover {
-    background: var(--cz-primary-hover);
+    background: var(--cz-highlight-hover);
     color: #0D0F14;
     box-shadow: 0 8px 24px rgba(200, 249, 70, 0.16);
 }
@@ -230,7 +233,7 @@ select:focus-visible {
    ========================================================== */
 
 .header {
-    background-color: rgba(13, 15, 20, 0.9);
+    background-color: var(--cz-header);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--cz-border);
@@ -284,7 +287,7 @@ select:focus-visible {
 
 .nav__link--active::after {
     height: 2px;
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     border-radius: 2px;
 }
 
@@ -341,7 +344,7 @@ select:focus-visible {
 }
 
 .header__action-btn .badge {
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     color: #0D0F14;
     border-color: var(--cz-bg);
     font-weight: 800;
@@ -487,7 +490,7 @@ select:focus-visible {
 }
 
 .badge--popular {
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     color: #0D0F14;
 }
 
@@ -526,7 +529,7 @@ select:focus-visible {
     height: 38px;
     border: 1px solid var(--cz-border-strong);
     border-radius: 10px;
-    background: rgba(13, 15, 20, 0.9);
+    background: var(--cz-header);
     color: var(--cz-text);
     font-size: 1.3rem;
     line-height: 1;
@@ -537,7 +540,7 @@ select:focus-visible {
 .slider-prev:hover,
 .slider-next:hover {
     border-color: var(--cz-primary);
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     color: #0D0F14;
 }
 
@@ -566,7 +569,7 @@ select:focus-visible {
 .slider-dot.active {
     width: 26px;
     border-radius: 4px;
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
 }
 
 /* Colizeum-inspired Trust & Club Snapshot Strip below Hero */
@@ -798,12 +801,13 @@ select:focus-visible {
 .filter-tab.active,
 .fav-filter-chip.active {
     border-color: rgba(200, 249, 70, 0.35);
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     color: #0D0F14;
 }
 
 .toolbar-right {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
 }
@@ -824,7 +828,7 @@ select:focus-visible {
 
 .grid-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
     gap: 18px;
 }
 
@@ -869,7 +873,7 @@ select:focus-visible {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transition: transform 0.45s ease;
 }
 
@@ -1506,7 +1510,7 @@ select:focus-visible {
 }
 
 .footer__social-link:hover {
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     border-color: var(--cz-primary);
     color: #0D0F14;
 }
@@ -1533,7 +1537,7 @@ select:focus-visible {
 }
 
 .back-to-top:hover {
-    background: var(--cz-primary);
+    background: var(--cz-highlight);
     border-color: var(--cz-primary);
     color: #0D0F14;
 }
@@ -1542,19 +1546,20 @@ select:focus-visible {
    Cart Modal & Toast
    ========================================================== */
 
-.cz-modal-backdrop {
+.cz-dialog {
     position: fixed;
     inset: 0;
-    z-index: 1200;
-    display: none;
-    place-items: center;
-    padding: 20px;
-    background: rgba(9, 11, 15, 0.82);
-    backdrop-filter: blur(10px);
+    margin: auto;
+    border: 0;
+    background: transparent;
+    color: var(--cz-text);
+    width: min(calc(100% - 32px), 540px);
+    max-width: none;
 }
 
-.cz-modal-backdrop.open {
-    display: grid;
+.cz-dialog::backdrop {
+    background: rgba(9, 11, 15, 0.72);
+    backdrop-filter: blur(5px);
 }
 
 .cz-modal {
@@ -1794,4 +1799,87 @@ select:focus-visible {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+:root[data-theme="light"] {
+    --cz-bg: #f5f7f8;
+    --cz-bg-dark: #e9eef0;
+    --cz-surface: #ffffff;
+    --cz-card: #ffffff;
+    --cz-card-hover: #f7faf6;
+    --cz-text: #151a1e;
+    --cz-muted: #394650;
+    --cz-subtle: #4c5965;
+    --cz-primary: #3a570e;
+    --cz-highlight: #bce650;
+    --cz-highlight-hover: #abd23c;
+    --cz-secondary: #5846a9;
+    --cz-border: #d9e0e3;
+    --cz-border-strong: #aab8bf;
+    --cz-header: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-theme="light"] .hero-slider,
+:root[data-theme="light"] .card:hover { box-shadow: var(--shadow-md); }
+:root[data-theme="light"] .badge--vip { color: #49368d; }
+:root[data-theme="light"] .slider-dot:not(.active) { background: var(--cz-border-strong); }
+
+.card__favorite-btn { color: #f4f6fa; }
+.card__favorite-btn:hover { background: #222936; }
+.card__favorite-btn[aria-pressed="true"] { color: #ff829b; }
+
+.booking-result {
+    padding: 14px 18px;
+    color: var(--cz-text);
+    border: 1px solid var(--cz-border-strong);
+    border-radius: 10px;
+}
+.booking-result p { margin-bottom: 8px; }
+.form-note { margin: 10px 0; color: var(--cz-muted); font-size: 0.9rem; }
+.form-note a { color: var(--cz-primary); text-decoration: underline; }
+.review-form { max-width: 600px; margin-top: 24px; }
+.review-form summary { cursor: pointer; font-weight: 700; }
+.review-form form { margin-top: 16px; }
+.review-card__text { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.account-form { display: grid; gap: 15px; }
+.account-form .form-note { margin: 0; }
+.account-profile__name { font-weight: 700; }
+.footer__link-button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--cz-muted);
+    cursor: pointer;
+    font: inherit;
+}
+.footer__link-button:hover { color: var(--cz-primary); }
+
+.station-card__content .btn + .btn { margin-top: 8px; }
+
+.header__registration {
+    display: inline-flex;
+    width: auto;
+    gap: 7px;
+    padding-inline: 9px;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+@media (max-width: 1440px) {
+    .header-booking { display: none; }
+}
+
+@media (max-width: 1200px) {
+    .header__inner { gap: 10px; }
+}
+
+@media (max-width: 600px) {
+    .header__actions { gap: 5px; }
+    .header__action-btn { width: 33px; height: 33px; }
+    .header__logo { gap: 6px; font-size: 1.07rem; }
+    .logo-icon { width: 32px; height: 32px; }
+    .header__registration { padding-inline: 0; font-size: 1rem; }
+    .header__registration-text { display: none; }
 }

@@ -19,6 +19,7 @@ $cart_count = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
     <link rel="icon" type="image/svg+xml" href="/assets/images/icons/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
     <?php if (isset($extra_css)): ?>
         <link rel="stylesheet" href="<?= $extra_css ?>">
@@ -32,12 +33,12 @@ $cart_count = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
         <div class="container header__inner">
             <!-- Логотип -->
             <a href="/" class="header__logo">
-                <span class="logo-icon">🎮</span>
+                <span class="logo-icon"><span class="icon icon--game" aria-hidden="true"></span></span>
                 <span class="logo-text">Cyber<span class="logo-accent">Zone</span></span>
             </a>
 
             <!-- Навигация -->
-            <nav class="header__nav" id="main-nav" aria-label="Основная навигация">
+            <nav class="header__nav nav-menu" id="main-nav" aria-label="Основная навигация">
                 <ul class="nav__list">
                     <li><a href="/" class="nav__link <?= $current_page === 'index' ? 'nav__link--active' : '' ?>">Главная</a></li>
                     <li><a href="/catalog.php" class="nav__link <?= $current_page === 'catalog' ? 'nav__link--active' : '' ?>">Тарифы</a></li>
@@ -45,6 +46,9 @@ $cart_count = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
                     <li><a href="/booking.php" class="nav__link <?= $current_page === 'booking' ? 'nav__link--active' : '' ?>">Бронирование</a></li>
                     <li><a href="/about.php" class="nav__link <?= $current_page === 'about' ? 'nav__link--active' : '' ?>">О нас</a></li>
                     <li><a href="/contacts.php" class="nav__link <?= $current_page === 'contacts' ? 'nav__link--active' : '' ?>">Контакты</a></li>
+                    <?php if (!is_logged_in()): ?>
+                    <li class="nav__account"><a href="/register.php" class="nav__link">Регистрация</a></li>
+                    <?php endif; ?>
                     <li><a href="/faq.php" class="nav__link <?= $current_page === 'faq' ? 'nav__link--active' : '' ?>">FAQ</a></li>
                 </ul>
             </nav>
@@ -56,24 +60,32 @@ $cart_count = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
                            class="search-form__input" autocomplete="off"
                            value="<?= htmlspecialchars($_GET['q'] ?? '') ?>"
                            aria-label="Поиск по сайту">
-                    <button type="submit" class="search-form__btn" aria-label="Искать">🔍</button>
+                    <button type="submit" class="search-form__btn" aria-label="Искать"><span class="icon icon--search" aria-hidden="true"></span></button>
                 </form>
                 <div class="search-results" id="search-results" hidden></div>
             </div>
 
             <!-- Действия пользователя -->
             <div class="header__actions">
+                <label class="header__action-btn theme-control" title="Тема оформления">
+                    <span class="icon icon--theme" aria-hidden="true"></span>
+                    <select data-theme-picker aria-label="Тема оформления">
+                        <option value="system">Как в системе</option>
+                        <option value="light">Светлая</option>
+                        <option value="dark">Тёмная</option>
+                    </select>
+                </label>
                 <!-- Избранное -->
                 <?php if (is_logged_in()): ?>
                 <a href="/favorites.php" class="header__action-btn" title="Избранное" aria-label="Избранное">
-                    ❤️ <span class="badge" id="favorites-count" hidden>0</span>
+                    <span class="icon icon--heart" aria-hidden="true"></span>
                 </a>
                 <?php endif; ?>
 
                 <!-- Корзина -->
                 <a href="/cart.php" class="header__action-btn header__cart-btn" title="Корзина" aria-label="Корзина">
-                    🛒 
-                    <span class="badge <?= $cart_count > 0 ? '' : 'hidden' ?>" id="cart-badge">
+                    <span class="icon icon--cart" aria-hidden="true"></span>
+                    <span class="badge" id="cart-badge" <?= $cart_count > 0 ? '' : 'hidden' ?>>
                         <?= $cart_count ?>
                     </span>
                 </a>
@@ -82,10 +94,10 @@ $cart_count = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
                 <?php if (is_logged_in()): ?>
                     <?php $user = get_current_user_data(); ?>
                     <div class="header__user-menu">
-                        <button class="header__user-btn" aria-expanded="false" aria-haspopup="true">
-                            👤 <?= htmlspecialchars($user['name'] ?? 'Профиль') ?>
+                        <button type="button" class="header__user-btn" aria-expanded="false" aria-controls="header-user-links">
+                            <span class="icon icon--user" aria-hidden="true"></span> <?= htmlspecialchars($user['name'] ?? 'Профиль') ?>
                         </button>
-                        <div class="user-dropdown" hidden>
+                        <div class="user-dropdown" id="header-user-links" hidden>
                             <a href="/profile.php" class="user-dropdown__item">Личный кабинет</a>
                             <a href="/orders.php" class="user-dropdown__item">Мои заказы</a>
                             <a href="/my-bookings.php" class="user-dropdown__item">Мои бронирования</a>

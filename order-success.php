@@ -25,7 +25,7 @@ require_once __DIR__ . '/includes/header.php';
 
 <div class="container section" style="max-width:760px;">
     <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:48px 36px; text-align:center;">
-        <div style="font-size:4rem; margin-bottom:16px;">🎉</div>
+        <div style="font-size:4rem; margin-bottom:16px;"><span class="icon icon--check" aria-hidden="true"></span></div>
         <h1 style="font-size:2.2rem; font-weight:800; margin-bottom:12px; color:var(--text-primary);">Заказ №<?= (int)$order['id'] ?> оформлен!</h1>
         <p style="color:var(--text-secondary); font-size:1.1rem; margin-bottom:32px;">
             Спасибо, <strong><?= e($order['name']) ?></strong>! Ваша заявка принята и зарегистрирована в клубе.

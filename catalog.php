@@ -14,6 +14,7 @@ $category_id = isset($_GET['category']) ? (int)$_GET['category'] : 0;
 $min_price = isset($_GET['min_price']) && is_numeric($_GET['min_price']) ? (float)$_GET['min_price'] : 0;
 $max_price = isset($_GET['max_price']) && is_numeric($_GET['max_price']) ? (float)$_GET['max_price'] : 0;
 $sort = clean_input($_GET['sort'] ?? 'popularity');
+$long_only = ($_GET['long'] ?? '') === '1';
 
 // Пагинация
 $page = max(1, (int)($_GET['page'] ?? 1));
@@ -35,6 +36,9 @@ if ($min_price > 0) {
 if ($max_price > 0) {
     $where[] = "p.price <= ?";
     $params[] = $max_price;
+}
+if ($long_only) {
+    $where[] = "p.duration_hours > 1";
 }
 
 $where_clause = implode(" AND ", $where);
@@ -74,10 +78,11 @@ $sql = "
     FROM products p 
     JOIN categories c ON p.category_id = c.id 
     WHERE $where_clause 
-    ORDER BY $order_clause 
+    ORDER BY $order_clause, p.id ASC
     LIMIT $limit OFFSET $offset
 ";
 $products = queryAll($sql, $data_params);
+$favorite_ids = favorite_product_ids();
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -88,10 +93,10 @@ require_once __DIR__ . '/includes/header.php';
         <p class="section__subtitle">Найдено позиций: <?= $total_items ?></p>
     </div>
 
-    <div style="display: grid; grid-template-columns: 280px 1fr; gap: 32px; align-items: start;">
+    <div class="catalog-layout">
         <!-- Сайдбар фильтров -->
         <aside class="catalog-filters" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:24px;">
-            <form action="/catalog.php" method="GET" id="filter-form">
+            <form action="/catalog.php" method="GET" id="filter-form" class="filter-form">
                 <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:20px; color:var(--text-primary);">Фильтры</h2>
 
                 <!-- Категории -->
@@ -118,8 +123,14 @@ require_once __DIR__ . '/includes/header.php';
 
                 <!-- Сортировка -->
                 <div class="form-group">
-                    <label class="form-label">Сортировка</label>
-                    <select name="sort" class="form-select">
+                    <label class="form-checkbox">
+                        <input type="checkbox" name="long" value="1" <?= $long_only ? 'checked' : '' ?>>
+                        <span>Больше часа</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="catalog-sort">Сортировка</label>
+                    <select name="sort" id="catalog-sort" class="form-select">
                         <option value="popularity" <?= $sort === 'popularity' ? 'selected' : '' ?>>По популярности</option>
                         <option value="price_asc" <?= $sort === 'price_asc' ? 'selected' : '' ?>>Сначала дешевле</option>
                         <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>Сначала дороже</option>
@@ -135,10 +146,10 @@ require_once __DIR__ . '/includes/header.php';
         </aside>
 
         <!-- Список товаров / тарифов -->
-        <main>
+        <div>
             <?php if (empty($products)): ?>
                 <div class="empty-state">
-                    <div class="empty-state__icon">🔍</div>
+                    <div class="empty-state__icon"><span class="icon icon--search" aria-hidden="true"></span></div>
                     <h2 class="empty-state__title">Ничего не найдено</h2>
                     <p class="empty-state__desc">По заданным параметрам фильтрации позиции отсутствуют. Попробуйте изменить параметры или сбросить фильтры.</p>
                     <a href="/catalog.php" class="btn btn--primary">Сбросить фильтры</a>
@@ -154,7 +165,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <?php elseif ($tariff['popularity'] >= 100): ?>
                                     <span class="card__badge badge--popular">Хит</span>
                                 <?php endif; ?>
-                                <button class="card__favorite-btn" data-id="<?= (int)$tariff['id'] ?>" title="В избранное" aria-label="Добавить в избранное">🤍</button>
+                                <?php render_favorite_button((int)$tariff['id'], in_array((int)$tariff['id'], $favorite_ids, true)); ?>
                             </div>
                             <div class="card__body">
                                 <span class="card__category"><?= e($tariff['category_name']) ?></span>
@@ -167,7 +178,7 @@ require_once __DIR__ . '/includes/header.php';
                                         <?= render_stars(get_product_rating($tariff['id'])) ?>
                                     </div>
                                     <?php if ($tariff['duration_hours']): ?>
-                                        <span class="card__duration">⏱️ <?= e(format_duration($tariff['duration_hours'])) ?></span>
+                                        <span class="card__duration"><span class="icon icon--clock" aria-hidden="true"></span> <?= e(format_duration($tariff['duration_hours'])) ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div class="card__footer">
@@ -201,7 +212,7 @@ require_once __DIR__ . '/includes/header.php';
                     </nav>
                 <?php endif; ?>
             <?php endif; ?>
-        </main>
+        </div>
     </div>
 </div>
 

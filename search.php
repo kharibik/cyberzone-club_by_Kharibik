@@ -1,12 +1,12 @@
 <?php
+require_once __DIR__ . '/init.php';
+
 $query = clean_input($_GET['q'] ?? '');
 $page_title = $query ? 'Поиск: ' . $query : 'Поиск по сайту';
 $page_description = 'Результаты поиска по тарифам и услугам компьютерного клуба CyberZone.';
 $breadcrumbs = [
     ['title' => 'Поиск']
 ];
-require_once __DIR__ . '/init.php';
-
 $results = [];
 if ($query !== '') {
     // Безопасный подготовленный запрос с защитой от SQL-инъекций
@@ -36,7 +36,7 @@ require_once __DIR__ . '/includes/header.php';
         <p style="color:var(--text-secondary); font-size:1.1rem;">Введите поисковый запрос в поле выше, чтобы найти интересующий вас тариф, зал или услугу.</p>
     <?php elseif (empty($results)): ?>
         <div class="empty-state">
-            <div class="empty-state__icon">🔍</div>
+            <div class="empty-state__icon"><span class="icon icon--search" aria-hidden="true"></span></div>
             <h2 class="empty-state__title">Ничего не найдено</h2>
             <p class="empty-state__desc">По запросу «<strong style="color:var(--text-primary);"><?= e($query) ?></strong>» ничего не найдено. Проверьте правильность написания или ознакомьтесь со всеми предложениями в каталоге.</p>
             <a href="/catalog.php" class="btn btn--primary">Перейти в каталог</a>

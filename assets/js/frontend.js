@@ -1,7 +1,5 @@
 /**
- * CYBERZONE — автономный фронтенд-скрипт для index.html
- * Работает без PHP и сервера: каталог (Kiberpride UX), залы и точка (Langame/Colizeum UX),
- * корзина, избранное, калькулятор бронирования и синхронизация доступности.
+ * Автономная витрина CyberZone для frontend.html.
  */
 document.addEventListener('DOMContentLoaded', () => {
     const TARIFFS = [
@@ -144,11 +142,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const CART_KEY = 'cyberzone_fe_cart_v1';
     const FAV_KEY = 'cyberzone_fe_favs_v1';
+    const BOOKING_KEY = 'cyberzone_fe_booking_v1';
+    const DRAFT_KEY = 'cyberzone_fe_booking_draft_v1';
+    const REVIEWS_KEY = 'cyberzone_fe_reviews_v1';
+    const ORDER_KEY = 'cyberzone_fe_order_v1';
+    // Порядок популярности учебного каталога задаётся явно.
+    const popularityOrder = [1, 4, 3, 2, 7, 5, 6, 8];
 
-    let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-    let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+    let cart = readStorage(CART_KEY, []).filter((item) => item && TARIFFS.some(({ id }) => item.id === id)
+        && Number.isSafeInteger(item.qty) && item.qty > 0);
+    let favorites = readStorage(FAV_KEY, []).filter((id) => TARIFFS.some((tariff) => tariff.id === id));
     let activeCategory = 'all';
     let favoritesOnly = false;
+    let longOnly = false;
     let searchQuery = '';
     let sortMode = 'popular';
 
@@ -158,13 +164,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterButtons = document.querySelectorAll('.filter-tab');
     const compareStripButtons = document.querySelectorAll('.format-pill-card');
     const favFilterChip = document.getElementById('fav-filter-chip');
+    const longFilterChip = document.getElementById('long-filter-chip');
     const headerFavLink = document.getElementById('header-fav-link');
     const cartBadge = document.getElementById('cart-badge');
     const favBadge = document.getElementById('favorites-count');
     const cartModal = document.getElementById('cart-modal');
     const cartItemsContainer = document.getElementById('cart-modal-items');
     const cartTotalEl = document.getElementById('cart-modal-total');
+    const checkoutButton = document.getElementById('checkout-btn');
+    const cartToTariffs = document.getElementById('cart-to-tariffs');
     const toastEl = document.getElementById('cz-toast');
+
+    function readStorage(key, fallback = null) {
+        try {
+            const value = JSON.parse(localStorage.getItem(key));
+            if (Array.isArray(fallback)) return Array.isArray(value) ? value : fallback;
+            return value ?? fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function writeStorage(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+            return true;
+        } catch {
+            return false;
+        }
+    }
 
     function showToast(text) {
         if (!toastEl) return;
@@ -175,8 +203,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function saveState() {
-        localStorage.setItem(CART_KEY, JSON.stringify(cart));
-        localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+        writeStorage(CART_KEY, cart);
+        writeStorage(FAV_KEY, favorites);
         updateBadges();
     }
 
@@ -184,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
         if (cartBadge) {
             cartBadge.textContent = totalQty;
-            cartBadge.classList.toggle('hidden', totalQty === 0);
+            cartBadge.hidden = totalQty === 0;
         }
         if (favBadge) {
             favBadge.textContent = favorites.length;
@@ -194,9 +222,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setCategoryFilter(category) {
         activeCategory = category;
-        filterButtons.forEach((b) => b.classList.toggle('active', b.dataset.category === category));
-        compareStripButtons.forEach((b) => b.classList.toggle('active', b.dataset.categoryFilter === category));
+        filterButtons.forEach((b) => setPressed(b, b.dataset.category === category));
+        compareStripButtons.forEach((b) => setPressed(b, b.dataset.categoryFilter === category));
         renderTariffs();
+    }
+
+    function setPressed(button, pressed, activeClass = 'active') {
+        button.classList.toggle(activeClass, pressed);
+        button.setAttribute('aria-pressed', pressed);
     }
 
     function renderTariffs() {
@@ -211,13 +244,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 || item.desc.toLowerCase().includes(q)
                 || item.categoryLabel.toLowerCase().includes(q)
                 || item.duration.toLowerCase().includes(q);
-            return matchesCategory && matchesFav && matchesSearch;
+            return matchesCategory && matchesFav && matchesSearch && (!longOnly || item.hoursValue > 1);
         });
 
         if (sortMode === 'price_asc') {
-            list = [...list].sort((a, b) => a.price - b.price);
+            list.sort((a, b) => a.price - b.price);
         } else if (sortMode === 'price_desc') {
-            list = [...list].sort((a, b) => b.price - a.price);
+            list.sort((a, b) => b.price - a.price);
+        } else {
+            list.sort((a, b) => popularityOrder.indexOf(a.id) - popularityOrder.indexOf(b.id));
         }
 
         if (list.length === 0) {
@@ -229,11 +264,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
             document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
-                favoritesOnly = false;
-                favFilterChip?.classList.remove('active');
-                headerFavLink?.classList.remove('is-active');
-                searchQuery = '';
-                if (searchInput) searchInput.value = '';
+                clearFilters();
+                sortSelect.value = sortMode = 'popular';
                 setCategoryFilter('all');
             });
             return;
@@ -250,22 +282,20 @@ document.addEventListener('DOMContentLoaded', () => {
                                 class="card__favorite-btn"
                                 data-fav-id="${item.id}"
                                 title="${isFav ? 'Убрать из избранного' : 'В избранное'}"
-                                aria-label="Добавить в избранное">${isFav ? '❤️' : '🤍'}</button>
+                                aria-label="Избранное: ${item.name}"
+                                aria-pressed="${isFav}"><span class="icon icon--heart" aria-hidden="true"></span></button>
                     </div>
                     <div class="card__body">
                         <div class="card__top-meta">
                             <span class="card__category">${item.categoryLabel}</span>
                             <span class="card__rating"><span class="card__rating-star">★</span> ${item.rating}</span>
                         </div>
-                        <h3 class="card__title">
-                            <a href="#booking"
-                               data-select-tariff="${item.name}"
-                               ${item.zoneKey ? `data-zone="${item.zoneKey}"` : ''}
-                               ${item.hoursValue ? `data-hours="${item.hoursValue}"` : ''}>${item.name}</a>
-                        </h3>
+                        <h3 class="card__title">${item.zoneKey
+                            ? `<a href="#booking" data-book-tariff="${item.id}">${item.name}</a>`
+                            : item.name}</h3>
                         <p class="card__desc">${item.desc}</p>
                         <div class="card__meta">
-                            <span class="card__duration">⏱️ ${item.duration}</span>
+                            <span class="card__duration"><span class="icon icon--clock" aria-hidden="true"></span> ${item.duration}</span>
                             <span style="color: var(--cz-subtle); font-size: 0.78rem; font-weight: 600;">${item.formatBadge}</span>
                         </div>
                         <div class="card__footer">
@@ -283,8 +313,16 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderCartModal() {
         if (!cartItemsContainer || !cartTotalEl) return;
 
+        checkoutButton.hidden = cart.length === 0;
+        cartToTariffs.hidden = cart.length > 0;
         if (cart.length === 0) {
-            cartItemsContainer.innerHTML = '<p style="color: var(--cz-muted); margin: 8px 0 20px;">Корзина пока пуста. Добавьте тарифы или напитки из каталога.</p>';
+            const lastOrder = readStorage(ORDER_KEY);
+            const message = document.createElement('p');
+            message.className = 'form-note';
+            message.textContent = lastOrder?.code
+                ? `Последний пробный заказ ${lastOrder.code} сохранён в этом браузере. Корзина пуста.`
+                : 'Корзина пока пуста. Добавьте тарифы или напитки из каталога.';
+            cartItemsContainer.replaceChildren(message);
             cartTotalEl.textContent = '0 ₽';
             return;
         }
@@ -316,11 +354,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function openCartModal() {
         renderCartModal();
-        cartModal?.classList.add('open');
+        cartModal.showModal();
     }
 
     function closeCartModal() {
-        cartModal?.classList.remove('open');
+        cartModal.close();
     }
 
     // Фильтры каталога
@@ -338,23 +376,44 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    function toggleFavoritesFilter() {
-        favoritesOnly = !favoritesOnly;
-        favFilterChip?.classList.toggle('active', favoritesOnly);
-        headerFavLink?.classList.toggle('is-active', favoritesOnly);
-        renderTariffs();
+    function setFavoritesOnly(value) {
+        favoritesOnly = value;
+        setPressed(favFilterChip, value);
+        setPressed(headerFavLink, value, 'is-active');
     }
 
-    favFilterChip?.addEventListener('click', toggleFavoritesFilter);
+    function clearFilters() {
+        setFavoritesOnly(false);
+        longOnly = false;
+        setPressed(longFilterChip, false);
+        searchInput.value = searchQuery = '';
+    }
 
-    headerFavLink?.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (!favorites.length && !favoritesOnly) {
-            showToast('Отметьте сердечком понравившиеся тарифы ❤️');
-        } else {
-            toggleFavoritesFilter();
-        }
-        document.getElementById('tariffs')?.scrollIntoView({ behavior: 'smooth' });
+    favFilterChip.addEventListener('click', () => {
+        setFavoritesOnly(!favoritesOnly);
+        renderTariffs();
+    });
+
+    longFilterChip.addEventListener('click', () => {
+        longOnly = !longOnly;
+        setPressed(longFilterChip, longOnly);
+        renderTariffs();
+    });
+
+    headerFavLink.addEventListener('click', () => {
+        const showFavorites = !favoritesOnly || activeCategory !== 'all' || longOnly || searchQuery !== '';
+        clearFilters();
+        setFavoritesOnly(showFavorites);
+        setCategoryFilter('all');
+        location.hash = 'tariffs';
+        document.getElementById('tariffs').scrollIntoView();
+    });
+
+    document.querySelectorAll('[data-show-category]').forEach((link) => {
+        link.addEventListener('click', () => {
+            clearFilters();
+            setCategoryFilter(link.dataset.showCategory);
+        });
     });
 
     sortSelect?.addEventListener('change', () => {
@@ -377,61 +436,92 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoneSelect = document.getElementById('booking-zone');
     const hoursInput = document.getElementById('booking-hours');
     const dateInput = document.getElementById('booking-date');
+    const timeInput = document.getElementById('booking-time');
     const summaryPrice = document.getElementById('booking-summary-price');
     const summaryZone = document.getElementById('booking-summary-zone');
     const bookingForm = document.getElementById('fe-booking-form');
     const bookingResult = document.getElementById('booking-result');
+    const bookingSubmit = bookingForm.querySelector('button[type="submit"]');
     const quickHourBtns = document.querySelectorAll('.quick-hour-btn');
+    let bookedTariff = null;
 
-    if (dateInput) {
-        const today = new Date().toISOString().split('T')[0];
-        dateInput.min = today;
-        dateInput.value = today;
+    function localDate() {
+        const now = new Date();
+        return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+            .map((part) => String(part).padStart(2, '0')).join('-');
     }
 
     function syncQuickHourButtons() {
-        if (!hoursInput) return;
         const val = Number(hoursInput.value);
         quickHourBtns.forEach((btn) => {
-            btn.classList.toggle('active', Number(btn.dataset.hours) === val);
+            setPressed(btn, Number(btn.dataset.hours) === val);
         });
     }
 
+    function bookingPrice() {
+        return bookedTariff?.price ?? (ZONE_RATES[zoneSelect.value] * (Number(hoursInput.value) || 1));
+    }
+
     function updateBookingSummary() {
-        if (!zoneSelect || !hoursInput || !summaryPrice || !summaryZone) return;
-        const zone = zoneSelect.value;
-        const hours = Math.max(1, Math.min(12, Number(hoursInput.value) || 1));
-        const rate = ZONE_RATES[zone] || 150;
-        const total = rate * hours;
-        const selectedText = zoneSelect.options[zoneSelect.selectedIndex]?.text || '';
-        summaryZone.textContent = `${selectedText} • ${hours} ч.`;
-        summaryPrice.textContent = `${total} ₽`;
+        const selectedText = zoneSelect.selectedOptions[0].textContent;
+        summaryZone.textContent = `${bookedTariff?.name ?? selectedText} · ${hoursInput.value || '—'} ч.`;
+        summaryPrice.textContent = `${bookingPrice()} ₽`;
         syncQuickHourButtons();
     }
 
-    function selectZoneAndScroll(zone, hours) {
-        if (zone && zoneSelect) {
-            zoneSelect.value = zone;
-        }
-        if (hours && hoursInput) {
-            hoursInput.value = Math.max(1, Math.min(12, Number(hours)));
-        }
-        updateBookingSummary();
-        document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+    function bookingDraft() {
+        return {
+            zone: zoneSelect.value,
+            hours: Number(hoursInput.value),
+            date: dateInput.value,
+            time: timeInput.value,
+            tariffId: bookedTariff?.id ?? null
+        };
     }
 
-    // Клики по карточкам (корзина, избранное, выбор тарифа в бронь)
-    gridEl?.addEventListener('click', (e) => {
-        const tariffLink = e.target.closest('[data-select-tariff]');
-        if (tariffLink) {
-            e.preventDefault();
-            const zone = tariffLink.dataset.zone;
-            const hours = tariffLink.dataset.hours;
-            selectZoneAndScroll(zone, hours);
-            showToast(`Выбран формат: ${tariffLink.dataset.selectTariff}`);
-            return;
-        }
+    function updateBookingDraft() {
+        updateBookingSummary();
+        writeStorage(DRAFT_KEY, bookingDraft());
+    }
 
+    function showSavedBooking() {
+        const saved = readStorage(BOOKING_KEY);
+        bookingResult.hidden = !saved;
+        if (saved) {
+            const date = saved.date.split('-').reverse().join('.');
+            bookingResult.textContent = `Бронь ${saved.code} сохранена в этом браузере. ${saved.label}, ${saved.hours} ч., ${date} в ${saved.time} · ${saved.total} ₽.`;
+            bookingSubmit.lastChild.textContent = ' Обновить бронь';
+        }
+    }
+
+    dateInput.min = dateInput.value = localDate();
+    const savedDraft = readStorage(DRAFT_KEY) ?? readStorage(BOOKING_KEY);
+    if (savedDraft) {
+        if (Object.hasOwn(ZONE_RATES, savedDraft.zone)) zoneSelect.value = savedDraft.zone;
+        if (Number.isInteger(savedDraft.hours) && savedDraft.hours >= 1 && savedDraft.hours <= 12) {
+            hoursInput.value = savedDraft.hours;
+        }
+        if (savedDraft.date >= dateInput.min) dateInput.value = savedDraft.date;
+        if (/^\d{2}:\d{2}$/.test(savedDraft.time)) timeInput.value = savedDraft.time;
+        bookedTariff = TARIFFS.find((item) => item.id === savedDraft.tariffId
+            && item.zoneKey === zoneSelect.value && item.hoursValue === Number(hoursInput.value)
+            && (item.category !== 'night' || timeInput.value === '22:00')) ?? null;
+    }
+
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-book-zone], [data-book-tariff]');
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        bookedTariff = TARIFFS.find((item) => item.id === Number(link.dataset.bookTariff)) ?? null;
+        zoneSelect.value = bookedTariff?.zoneKey ?? link.dataset.bookZone;
+        if (bookedTariff) {
+            hoursInput.value = bookedTariff.hoursValue;
+            if (bookedTariff.category === 'night') timeInput.value = '22:00';
+        }
+        updateBookingDraft();
+    });
+
+    // Клики по карточкам каталога.
+    gridEl?.addEventListener('click', (e) => {
         const addBtn = e.target.closest('[data-add-cart]');
         if (addBtn) {
             const id = Number(addBtn.dataset.addCart);
@@ -455,27 +545,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast('Удалено из избранного');
             } else {
                 favorites.push(id);
-                showToast('Добавлено в избранное ❤️');
+                showToast('Добавлено в избранное');
             }
             saveState();
             renderTariffs();
+            gridEl.querySelector(`[data-fav-id="${id}"]`)?.focus({ preventScroll: true });
         }
-    });
-
-    // Быстрый выбор зоны из карточек залов
-    document.querySelectorAll('[data-book-zone]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            selectZoneAndScroll(btn.dataset.bookZone);
-        });
     });
 
     // Быстрые кнопки часов в бронировании
     quickHourBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-            if (!hoursInput) return;
-            hoursInput.value = btn.dataset.hours || '3';
-            updateBookingSummary();
+            hoursInput.value = btn.dataset.hours;
+            hoursInput.dispatchEvent(new Event('input'));
         });
     });
 
@@ -485,14 +567,9 @@ document.addEventListener('DOMContentLoaded', () => {
         openCartModal();
     });
     document.getElementById('close-cart-btn')?.addEventListener('click', closeCartModal);
-    cartModal?.addEventListener('click', (e) => {
+    cartToTariffs.addEventListener('click', closeCartModal);
+    cartModal.addEventListener('click', (e) => {
         if (e.target === cartModal) closeCartModal();
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && cartModal?.classList.contains('open')) {
-            closeCartModal();
-        }
     });
 
     cartItemsContainer?.addEventListener('click', (e) => {
@@ -522,48 +599,114 @@ document.addEventListener('DOMContentLoaded', () => {
         renderCartModal();
     });
 
-    document.getElementById('checkout-btn')?.addEventListener('click', () => {
-        if (cart.length === 0) {
-            showToast('Сначала добавьте хотя бы один тариф в корзину');
+    checkoutButton.addEventListener('click', () => {
+        if (!cart.length) return;
+        const order = { code: `CZ-${Date.now().toString(36).toUpperCase()}`, items: cart };
+        if (!writeStorage(ORDER_KEY, order)) {
+            showToast('Не удалось сохранить пробный заказ в браузере');
             return;
         }
-        const orderNum = `CZ-${Math.floor(100000 + Math.random() * 900000)}`;
         cart = [];
         saveState();
         renderCartModal();
-        closeCartModal();
-        showToast(`Заказ ${orderNum} оформлен! Ждём вас в клубе.`);
+        cartToTariffs.focus();
     });
 
-    zoneSelect?.addEventListener('change', updateBookingSummary);
-    hoursInput?.addEventListener('input', updateBookingSummary);
+    [zoneSelect, hoursInput, dateInput, timeInput].forEach((field) => {
+        field.addEventListener('input', () => {
+            if (bookedTariff && (bookedTariff.zoneKey !== zoneSelect.value
+                || bookedTariff.hoursValue !== Number(hoursInput.value)
+                || (bookedTariff.category === 'night' && timeInput.value !== '22:00'))) {
+                bookedTariff = null;
+            }
+            updateBookingDraft();
+        });
+    });
     updateBookingSummary();
+    showSavedBooking();
 
-    bookingForm?.addEventListener('submit', (e) => {
+    bookingForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const name = document.getElementById('booking-name')?.value.trim();
-        const phone = document.getElementById('booking-phone')?.value.trim();
-        const time = document.getElementById('booking-time')?.value;
-
-        if (!name || name.length < 2) {
-            showToast('Укажите ваше имя (минимум 2 символа)');
+        dateInput.min = localDate();
+        if (!bookingForm.reportValidity()) return;
+        const draft = bookingDraft();
+        if (new Date(`${draft.date}T${draft.time}`) <= new Date()) {
+            showToast('Выберите будущее время визита');
             return;
         }
-        if (!phone || phone.length < 6) {
-            showToast('Укажите корректный номер телефона');
+        const booking = {
+            ...draft,
+            code: readStorage(BOOKING_KEY)?.code ?? `BK-${Date.now().toString(36).toUpperCase()}`,
+            label: bookedTariff?.name ?? zoneSelect.selectedOptions[0].textContent.split(' (')[0],
+            total: bookingPrice()
+        };
+        if (!writeStorage(BOOKING_KEY, booking)) {
+            showToast('Не удалось сохранить бронь в браузере');
             return;
         }
-
-        const code = `BK-${Math.floor(1000 + Math.random() * 9000)}`;
-        if (bookingResult) {
-            bookingResult.hidden = false;
-            bookingResult.innerHTML = `✅ Бронь <strong>${code}</strong> подтверждена для <strong>${name}</strong> на ${dateInput?.value || 'сегодня'} в ${time}. Итого: <strong>${summaryPrice?.textContent}</strong>.`;
-        }
-        showToast(`Место забронировано (${code})!`);
-        bookingForm.reset();
-        if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
-        updateBookingSummary();
+        updateBookingDraft();
+        showSavedBooking();
     });
+
+    const reviewsList = document.getElementById('fe-reviews-list');
+    const reviewForm = document.getElementById('fe-review-form');
+    const reviewStatus = document.getElementById('fe-review-status');
+    let localReviews = readStorage(REVIEWS_KEY, []);
+
+    function addReviewCard(review) {
+        const card = document.createElement('article');
+        card.className = 'review-card';
+        const header = document.createElement('div');
+        header.className = 'review-card__header';
+        const author = document.createElement('strong');
+        author.className = 'review-card__author';
+        author.textContent = review.name;
+        const stars = document.createElement('span');
+        stars.className = 'review-card__stars';
+        stars.setAttribute('aria-label', `Оценка ${review.rating} из 5`);
+        stars.textContent = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+        const comment = document.createElement('p');
+        comment.className = 'review-card__text';
+        comment.textContent = review.text;
+        header.append(author, stars);
+        card.append(header, comment);
+        reviewsList.prepend(card);
+    }
+
+    localReviews.forEach(addReviewCard);
+    reviewForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(reviewForm);
+        const name = data.get('name').trim();
+        const text = data.get('text').trim();
+        const rating = Number(data.get('rating'));
+        if (name.length < 2 || text.length < 5) {
+            reviewStatus.textContent = 'Введите имя от 2 символов и отзыв от 5 символов.';
+            return;
+        }
+        const review = { name, rating, text };
+        const updated = [...localReviews, review];
+        if (!writeStorage(REVIEWS_KEY, updated)) {
+            reviewStatus.textContent = 'Браузер не смог сохранить отзыв.';
+            return;
+        }
+        localReviews = updated;
+        addReviewCard(review);
+        reviewForm.reset();
+        reviewStatus.textContent = 'Отзыв сохранён и появился выше.';
+    });
+
+    const navLinks = document.querySelectorAll('#main-nav .nav__link');
+    function updateNavigation() {
+        const destination = location.hash || '#hero';
+        navLinks.forEach((link) => {
+            const current = link.hash === destination;
+            link.classList.toggle('nav__link--active', current);
+            if (current) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        });
+    }
+    window.addEventListener('hashchange', updateNavigation);
 
     // Синхронизация aria-expanded в аккордеоне FAQ (дополнительно к main.js Accordion)
     document.querySelectorAll('.accordion-item').forEach((item) => {
@@ -576,6 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Первичный рендер
+    updateNavigation();
     updateBadges();
-    renderTariffs();
+    setCategoryFilter('all');
 });

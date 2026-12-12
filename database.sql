@@ -206,13 +206,13 @@ CREATE TABLE `bookings` (
 INSERT INTO `users` (`name`, `email`, `phone`, `password_hash`, `role`, `is_blocked`) VALUES
 -- admin@cyberzone.ru / Admin123!
 ('Администратор', 'admin@cyberzone.ru', '+7 (900) 123-45-67',
- '$2y$10$YEqSCy9MBwzMiMq0kS2bYONJGHeRNRMNFfxHCMHGO2QfVzIR5qAWe', 'admin', 0),
+ '$2y$10$gJXTxmNhaFNzI06kvsvAeOOTq2rkGP6qUWzifiswoUHY/tEld.Rxe', 'admin', 0),
 -- user@mail.ru / User123!
 ('Иван Петров', 'user@mail.ru', '+7 (912) 345-67-89',
- '$2y$10$WPcVB.LE0bFvGKw3jJlgXeaFdS9TS8JEPvhTCMG/JfGnH2uDz.1Rm', 'user', 0),
--- blocked@mail.ru / Blocked123!
+ '$2y$10$JSz1N0YP6tZAXVudf.hTteI4FAj0ZAmmqfC.enNULuCExus.jpyY6', 'user', 0),
+-- blocked@mail.ru / User123!
 ('Заблокированный Пользователь', 'blocked@mail.ru', '+7 (999) 000-00-00',
- '$2y$10$JIKgs3xyFYVCVS.JScNaruZSXV7mTFjZxERZ0rZ0dBRxzgLCTDVFm', 'user', 1);
+ '$2y$10$LtgcDWzyq3kr4llhRYvtBeWRopVHmv1z4QtxLKxWHNF7CuEeOSo.W', 'user', 1);
 
 -- ------------------------------------------------------------
 -- Категории

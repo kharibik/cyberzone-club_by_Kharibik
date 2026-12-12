@@ -48,7 +48,7 @@ $users = queryAll("SELECT * FROM users ORDER BY id DESC");
                     </td>
                     <td>
                         <span style="color:<?= $u['is_blocked'] ? 'var(--danger)' : 'var(--success)' ?>; font-weight:600;">
-                            <?= $u['is_blocked'] ? '🚫 Заблокирован' : '● Активен' ?>
+                            <?= $u['is_blocked'] ? 'Заблокирован' : 'Активен' ?>
                         </span>
                     </td>
                     <td><?= e(date('d.m.Y', strtotime($u['created_at']))) ?></td>

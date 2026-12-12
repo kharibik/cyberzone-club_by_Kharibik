@@ -1,6 +1,7 @@
 <?php
 $admin_title = 'Модерация отзывов';
-require_once __DIR__ . '/admin_header.php';
+require_once __DIR__ . '/../init.php';
+require_admin();
 
 // Одобрение или удаление отзыва
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -26,6 +27,7 @@ $reviews = queryAll("
     JOIN products p ON r.product_id = p.id 
     ORDER BY r.is_moderated ASC, r.created_at DESC
 ");
+require_once __DIR__ . '/admin_header.php';
 ?>
 
 <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); overflow:hidden;">

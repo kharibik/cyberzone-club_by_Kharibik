@@ -12,6 +12,7 @@ $admin_current_page = basename($_SERVER['PHP_SELF'], '.php');
     <title><?= e($admin_title ?? 'Панель управления') ?> — CyberZone Админ</title>
     <link rel="icon" type="image/svg+xml" href="/assets/images/icons/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css">
     <style>
         .admin-layout {
@@ -81,36 +82,36 @@ $admin_current_page = basename($_SERVER['PHP_SELF'], '.php');
     <!-- Сайдбар навигации -->
     <aside class="admin-sidebar">
         <a href="/admin/" class="admin-sidebar__logo">
-            <span>🛡️</span> Cyber<span class="logo-accent">Admin</span>
+            <span class="icon icon--shield" aria-hidden="true"></span> Cyber<span class="logo-accent">Admin</span>
         </a>
         <nav class="admin-nav" aria-label="Меню администратора">
             <a href="/admin/" class="admin-nav__link <?= $admin_current_page === 'index' ? 'admin-nav__link--active' : '' ?>">
-                📊 Дашборд
+                <span class="icon icon--monitor" aria-hidden="true"></span> Дашборд
             </a>
             <a href="/admin/products.php" class="admin-nav__link <?= in_array($admin_current_page, ['products', 'product_edit']) ? 'admin-nav__link--active' : '' ?>">
-                🏷️ Тарифы и товары
+                <span class="icon icon--tag" aria-hidden="true"></span> Тарифы и товары
             </a>
             <a href="/admin/categories.php" class="admin-nav__link <?= $admin_current_page === 'categories' ? 'admin-nav__link--active' : '' ?>">
-                📁 Категории
+                <span class="icon icon--folder" aria-hidden="true"></span> Категории
             </a>
             <a href="/admin/orders.php" class="admin-nav__link <?= in_array($admin_current_page, ['orders', 'order_detail']) ? 'admin-nav__link--active' : '' ?>">
-                📦 Заказы
+                <span class="icon icon--cart" aria-hidden="true"></span> Заказы
             </a>
             <a href="/admin/users.php" class="admin-nav__link <?= $admin_current_page === 'users' ? 'admin-nav__link--active' : '' ?>">
-                👥 Пользователи
+                <span class="icon icon--user" aria-hidden="true"></span> Пользователи
             </a>
             <a href="/admin/reviews.php" class="admin-nav__link <?= $admin_current_page === 'reviews' ? 'admin-nav__link--active' : '' ?>">
-                ⭐ Модерация отзывов
+                <span class="icon icon--star" aria-hidden="true"></span> Модерация отзывов
             </a>
             <a href="/admin/feedback.php" class="admin-nav__link <?= $admin_current_page === 'feedback' ? 'admin-nav__link--active' : '' ?>">
-                ✉️ Обращения
+                <span class="icon icon--mail" aria-hidden="true"></span> Обращения
             </a>
             <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 20px;">
             <a href="/" class="admin-nav__link" target="_blank">
-                🌐 Перейти на сайт →
+                <span class="icon icon--link" aria-hidden="true"></span> Перейти на сайт →
             </a>
             <a href="/logout.php" class="admin-nav__link" style="color:var(--danger);">
-                🚪 Выйти
+                <span class="icon icon--logout" aria-hidden="true"></span> Выйти
             </a>
         </nav>
     </aside>
@@ -123,6 +124,14 @@ $admin_current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <span style="color:var(--text-muted); font-size:0.9rem;">CyberZone Management Studio</span>
             </div>
             <div style="display:flex; align-items:center; gap:16px;">
+                <label class="header__action-btn theme-control" title="Тема оформления">
+                    <span class="icon icon--theme" aria-hidden="true"></span>
+                    <select data-theme-picker aria-label="Тема оформления">
+                        <option value="system">Как в системе</option>
+                        <option value="light">Светлая</option>
+                        <option value="dark">Тёмная</option>
+                    </select>
+                </label>
                 <span style="color:var(--text-secondary); font-size:0.9rem;">
                     Администратор: <strong><?= e($_SESSION['user_name'] ?? 'Admin') ?></strong>
                 </span>

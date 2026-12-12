@@ -33,7 +33,7 @@ $products = queryAll("
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
     <p style="color:var(--text-secondary); margin:0;">Всего позиций в каталоге: <strong><?= count($products) ?></strong></p>
     <a href="/admin/product_edit.php" class="btn btn--primary">
-        ➕ Добавить новый тариф / товар
+        <span class="icon icon--plus" aria-hidden="true"></span> Добавить новый тариф / товар
     </a>
 </div>
 

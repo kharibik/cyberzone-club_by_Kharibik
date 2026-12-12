@@ -97,6 +97,7 @@ const HeroSlider = (() => {
     let touchStartX = 0;
     let touchEndX = 0;
     const AUTOPLAY_DELAY = 5000;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const SWIPE_THRESHOLD = 50;
 
     /** Перейти к слайду по индексу */
@@ -114,6 +115,8 @@ const HeroSlider = (() => {
         dots[currentIndex]?.classList.add('active');
 
         // Если слайдер использует transform вместо display
+        slides.forEach((slide, i) => { slide.inert = i !== currentIndex; });
+        dots.forEach((dot, i) => dot.setAttribute('aria-current', i === currentIndex));
         const track = slider.querySelector('.slider-track');
         if (track) {
             track.style.transform = `translateX(-${currentIndex * 100}%)`;
@@ -133,7 +136,9 @@ const HeroSlider = (() => {
     /** Запустить автопрокрутку */
     function startAutoplay() {
         stopAutoplay();
-        autoplayInterval = setInterval(next, AUTOPLAY_DELAY);
+        if (!reducedMotion.matches && !document.hidden && !slider.matches(':hover, :focus-within') && slides.length > 1) {
+            autoplayInterval = setInterval(next, AUTOPLAY_DELAY);
+        }
     }
 
     /** Остановить автопрокрутку */
@@ -186,7 +191,7 @@ const HeroSlider = (() => {
         slider = document.querySelector('.hero-slider');
         if (!slider) return;
 
-        slides = Array.from(slider.querySelectorAll('.slide'));
+        slides = Array.from(slider.querySelectorAll('.slider-slide'));
         if (!slides.length) return;
 
         // Первый слайд — активный
@@ -194,6 +199,7 @@ const HeroSlider = (() => {
 
         // Создаём точки
         _createDots();
+        goTo(0);
 
         // Кнопки вперёд/назад
         const prevBtn = slider.querySelector('.slider-prev');
@@ -204,6 +210,10 @@ const HeroSlider = (() => {
         // Пауза при наведении
         slider.addEventListener('mouseenter', stopAutoplay);
         slider.addEventListener('mouseleave', startAutoplay);
+        slider.addEventListener('focusin', stopAutoplay);
+        slider.addEventListener('focusout', () => setTimeout(startAutoplay, 0));
+        document.addEventListener('visibilitychange', startAutoplay);
+        reducedMotion.addEventListener('change', startAutoplay);
 
         // Поддержка свайпов
         slider.addEventListener('touchstart', _handleTouchStart, { passive: true });
@@ -991,106 +1001,13 @@ const Search = (() => {
    8. ФИЛЬТРЫ И СОРТИРОВКА (страница каталога)
    ============================================================ */
 const CatalogFilter = (() => {
-    let filterForm = null;
-
-    /** Собрать параметры фильтра из формы */
-    function _getFilterParams() {
-        if (!filterForm) return {};
-        const formData = new FormData(filterForm);
-        const params = {};
-
-        for (const [key, value] of formData.entries()) {
-            if (value) {
-                params[key] = value;
-            }
-        }
-
-        return params;
-    }
-
-    /** Обновить URL с параметрами фильтра */
-    function _updateURL(params) {
-        const url = new URL(window.location);
-        // Очищаем старые параметры фильтра
-        for (const key of [...url.searchParams.keys()]) {
-            if (key !== 'page') { // Сохраняем пагинацию отдельно, если нужно
-                url.searchParams.delete(key);
-            }
-        }
-        // Добавляем новые
-        for (const [key, value] of Object.entries(params)) {
-            url.searchParams.set(key, value);
-        }
-        // Сбрасываем на первую страницу при смене фильтров
-        url.searchParams.delete('page');
-
-        window.history.pushState({}, '', url);
-    }
-
-    /** Применить фильтр (отправка формы) */
-    function applyFilter() {
-        const params = _getFilterParams();
-        _updateURL(params);
-        filterForm?.submit();
-    }
-
-    /** Сбросить фильтр */
-    function resetFilter() {
-        if (!filterForm) return;
-        filterForm.reset();
-        const url = new URL(window.location);
-        url.search = '';
-        window.history.pushState({}, '', url);
-        filterForm.submit();
-    }
-
-    /** Инициализация */
     function init() {
-        filterForm = document.querySelector('.filter-form');
-        if (!filterForm) return;
-
-        // Сортировка — мгновенная смена при выборе
-        const sortSelect = document.querySelector('.sort-select, [name="sort"]');
-        sortSelect?.addEventListener('change', () => {
-            applyFilter();
-        });
-
-        // Кнопка «Применить фильтр»
-        filterForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            applyFilter();
-        });
-
-        // Кнопка «Сбросить»
-        const resetBtn = filterForm.querySelector('.filter-reset');
-        resetBtn?.addEventListener('click', (e) => {
-            e.preventDefault();
-            resetFilter();
-        });
-
-        // Ползунок цены — обновление отображения
-        const priceMin = filterForm.querySelector('[name="price_min"]');
-        const priceMax = filterForm.querySelector('[name="price_max"]');
-        const priceDisplay = filterForm.querySelector('.price-range-display');
-
-        const updatePriceDisplay = () => {
-            if (priceDisplay && priceMin && priceMax) {
-                priceDisplay.textContent = `${_formatPrice(priceMin.value)} ₽ — ${_formatPrice(priceMax.value)} ₽`;
-            }
-        };
-
-        priceMin?.addEventListener('input', updatePriceDisplay);
-        priceMax?.addEventListener('input', updatePriceDisplay);
-
-        // Категории — чекбоксы
-        filterForm.querySelectorAll('[name="category"]').forEach(checkbox => {
-            checkbox.addEventListener('change', () => {
-                // Можно применять сразу или ждать кнопки
-            });
-        });
+        const form = document.querySelector('.filter-form');
+        const sort = form?.querySelector('[name="sort"]');
+        sort?.addEventListener('change', () => form.requestSubmit());
     }
 
-    return { init, applyFilter, resetFilter };
+    return { init };
 })();
 
 
@@ -1209,112 +1126,6 @@ const ImageGallery = (() => {
 
 
 /* ============================================================
-   10. ИЗБРАННОЕ (сердечко, toggle)
-   ============================================================ */
-const Favorites = (() => {
-    const STORAGE_KEY = 'cyberzone_favorites';
-
-    /** Получить ID избранных товаров из localStorage */
-    function _getLocalFavorites() {
-        try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-        } catch {
-            return [];
-        }
-    }
-
-    /** Сохранить в localStorage */
-    function _saveLocalFavorites(ids) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
-    }
-
-    /** Переключить товар в избранном */
-    async function toggle(productId, button) {
-        try {
-            const response = await fetch('/favorites/toggle.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ product_id: productId })
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-                _updateIcon(button, data.isFavorite);
-                _syncLocal(productId, data.isFavorite);
-            } else {
-                // Гостевой режим — работаем только с localStorage
-                _toggleLocal(productId, button);
-            }
-        } catch {
-            // Нет связи с сервером — работаем локально
-            _toggleLocal(productId, button);
-        }
-    }
-
-    /** Переключить в localStorage (для гостей) */
-    function _toggleLocal(productId, button) {
-        const favs = _getLocalFavorites();
-        const index = favs.indexOf(productId);
-        const isFavorite = index === -1;
-
-        if (isFavorite) {
-            favs.push(productId);
-        } else {
-            favs.splice(index, 1);
-        }
-
-        _saveLocalFavorites(favs);
-        _updateIcon(button, isFavorite);
-    }
-
-    /** Синхронизировать localStorage с ответом сервера */
-    function _syncLocal(productId, isFavorite) {
-        const favs = _getLocalFavorites();
-        const index = favs.indexOf(productId);
-
-        if (isFavorite && index === -1) {
-            favs.push(productId);
-        } else if (!isFavorite && index !== -1) {
-            favs.splice(index, 1);
-        }
-
-        _saveLocalFavorites(favs);
-    }
-
-    /** Обновить иконку сердечка */
-    function _updateIcon(button, isFavorite) {
-        if (!button) return;
-        button.classList.toggle('active', isFavorite);
-        button.setAttribute('aria-pressed', isFavorite);
-        button.title = isFavorite ? 'Убрать из избранного' : 'Добавить в избранное';
-    }
-
-    /** Инициализация — восстановить состояние из localStorage */
-    function init() {
-        const favs = _getLocalFavorites();
-
-        document.querySelectorAll('.favorite-btn, [data-favorite]').forEach(btn => {
-            const productId = btn.dataset.productId || btn.dataset.favorite;
-            if (!productId) return;
-
-            // Восстановить состояние
-            if (favs.includes(productId)) {
-                _updateIcon(btn, true);
-            }
-
-            // Обработчик клика
-            btn.addEventListener('click', (e) => {
-                e.preventDefault();
-                toggle(productId, btn);
-            });
-        });
-    }
-
-    return { init, toggle };
-})();
-
-
-/* ============================================================
    11. РЕЙТИНГ (звёзды)
    ============================================================ */
 const Rating = (() => {
@@ -1379,16 +1190,19 @@ const SmoothScroll = (() => {
         // Плавная прокрутка для якорных ссылок
         document.querySelectorAll('a[href^="#"]').forEach(link => {
             link.addEventListener('click', (e) => {
+                if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                 const targetId = link.getAttribute('href');
                 if (targetId === '#' || targetId === '') return;
 
-                const target = document.querySelector(targetId);
+                const target = document.getElementById(targetId.slice(1));
                 if (target) {
                     e.preventDefault();
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-                    // Обновляем URL без прокрутки
-                    history.pushState(null, null, targetId);
+                    if (location.hash !== targetId) {
+                        history.pushState(null, '', targetId);
+                        window.dispatchEvent(new Event('hashchange'));
+                    }
                 }
             });
         });
@@ -1680,82 +1494,6 @@ const Clipboard = (() => {
 
 
 /* ============================================================
-   17. ПЕРЕКЛЮЧЕНИЕ ТЕМЫ (тёмная/светлая)
-   ============================================================ */
-const ThemeToggle = (() => {
-    const STORAGE_KEY = 'cyberzone_theme';
-    let toggleBtn = null;
-
-    /** Получить сохранённую тему */
-    function _getSavedTheme() {
-        return localStorage.getItem(STORAGE_KEY);
-    }
-
-    /** Определить системную тему */
-    function _getSystemTheme() {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-
-    /** Применить тему */
-    function setTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        document.body.classList.toggle('dark-theme', theme === 'dark');
-        document.body.classList.toggle('light-theme', theme === 'light');
-        localStorage.setItem(STORAGE_KEY, theme);
-        _updateToggleIcon(theme);
-    }
-
-    /** Переключить тему */
-    function toggle() {
-        const current = document.documentElement.getAttribute('data-theme') || _getSystemTheme();
-        const next = current === 'dark' ? 'light' : 'dark';
-        setTheme(next);
-    }
-
-    /** Обновить иконку кнопки */
-    function _updateToggleIcon(theme) {
-        if (!toggleBtn) return;
-        toggleBtn.setAttribute('aria-label', theme === 'dark' ? 'Светлая тема' : 'Тёмная тема');
-        toggleBtn.title = theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему';
-
-        // Обновляем иконку
-        const sunIcon = toggleBtn.querySelector('.icon-sun');
-        const moonIcon = toggleBtn.querySelector('.icon-moon');
-        if (sunIcon && moonIcon) {
-            sunIcon.style.display = theme === 'dark' ? '' : 'none';
-            moonIcon.style.display = theme === 'dark' ? 'none' : '';
-        } else {
-            toggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
-        }
-    }
-
-    /** Инициализация */
-    function init() {
-        // Применяем сохранённую тему или системную
-        const savedTheme = _getSavedTheme();
-        const theme = savedTheme || _getSystemTheme();
-        setTheme(theme);
-
-        // Кнопка переключения
-        toggleBtn = document.querySelector('.theme-toggle');
-        if (toggleBtn) {
-            toggleBtn.addEventListener('click', toggle);
-            _updateToggleIcon(theme);
-        }
-
-        // Следим за изменением системной темы
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-            if (!_getSavedTheme()) {
-                setTheme(e.matches ? 'dark' : 'light');
-            }
-        });
-    }
-
-    return { init, setTheme, toggle };
-})();
-
-
-/* ============================================================
    ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (утилиты)
    ============================================================ */
 
@@ -1797,6 +1535,27 @@ document.addEventListener('DOMContentLoaded', () => {
     // Навигация
     BurgerMenu.init();
 
+    const userMenu = document.querySelector('.header__user-menu');
+    if (userMenu) {
+        const button = userMenu.querySelector('.header__user-btn');
+        const links = userMenu.querySelector('.user-dropdown');
+        const setOpen = (open) => {
+            links.hidden = !open;
+            links.classList.toggle('show', open);
+            button.setAttribute('aria-expanded', open);
+        };
+        button.addEventListener('click', () => setOpen(links.hidden));
+        document.addEventListener('click', (event) => {
+            if (!links.hidden && !userMenu.contains(event.target)) setOpen(false);
+        });
+        userMenu.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !links.hidden) {
+                setOpen(false);
+                button.focus();
+            }
+        });
+    }
+
     // Слайдер
     HeroSlider.init();
 
@@ -1821,9 +1580,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Галерея изображений
     ImageGallery.init();
 
-    // Избранное
-    Favorites.init();
-
     // Рейтинг (звёзды)
     Rating.init();
 
@@ -1841,9 +1597,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Копирование в буфер
     Clipboard.init();
-
-    // Тема (тёмная/светлая)
-    ThemeToggle.init();
-
-    console.log('🎮 CyberZone — все компоненты инициализированы');
 });

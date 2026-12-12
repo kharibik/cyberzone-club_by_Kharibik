@@ -7,16 +7,10 @@
                 <!-- О компании -->
                 <div class="footer__col">
                     <div class="footer__logo">
-                        <span class="logo-icon">🎮</span>
+                        <span class="logo-icon"><span class="icon icon--game" aria-hidden="true"></span></span>
                         <span class="logo-text">Cyber<span class="logo-accent">Zone</span></span>
                     </div>
                     <p class="footer__desc">Современный компьютерный клуб с мощными игровыми ПК, консолями и VIP-зонами. Играй, общайся, побеждай!</p>
-                    <div class="footer__social">
-                        <a href="#" class="footer__social-link" aria-label="ВКонтакте" title="ВКонтакте">VK</a>
-                        <a href="#" class="footer__social-link" aria-label="Telegram" title="Telegram">TG</a>
-                        <a href="#" class="footer__social-link" aria-label="YouTube" title="YouTube">YT</a>
-                        <a href="#" class="footer__social-link" aria-label="Discord" title="Discord">DS</a>
-                    </div>
                 </div>
 
                 <!-- Навигация -->
@@ -36,7 +30,10 @@
                 <div class="footer__col">
                     <h3 class="footer__title">Клиентам</h3>
                     <ul class="footer__links">
+                        <?php if (!is_logged_in()): ?>
                         <li><a href="/register.php">Регистрация</a></li>
+                        <?php endif; ?>
+                        <li><a href="/#reviews">Отзывы</a></li>
                         <li><a href="/profile.php">Личный кабинет</a></li>
                         <li><a href="/cart.php">Корзина</a></li>
                         <li><a href="/contacts.php">Обратная связь</a></li>
@@ -48,10 +45,10 @@
                 <div class="footer__col">
                     <h3 class="footer__title">Контакты</h3>
                     <address class="footer__contacts">
-                        <p>📍 г. Москва, ул. Геймерская, д. 42</p>
-                        <p>📞 <a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
-                        <p>✉️ <a href="mailto:info@cyberzone.ru">info@cyberzone.ru</a></p>
-                        <p>🕐 Ежедневно: 10:00 — 02:00</p>
+                        <p><span class="icon icon--pin" aria-hidden="true"></span> г. Москва, ул. Геймерская, д. 42</p>
+                        <p><span class="icon icon--phone" aria-hidden="true"></span> <a href="tel:+74951234567">+7 (495) 123-45-67</a></p>
+                        <p><span class="icon icon--mail" aria-hidden="true"></span> <a href="mailto:info@cyberzone.ru">info@cyberzone.ru</a></p>
+                        <p><span class="icon icon--clock" aria-hidden="true"></span> Ежедневно: 10:00 — 02:00</p>
                     </address>
                 </div>
             </div>
@@ -63,7 +60,7 @@
     </footer>
 
     <!-- Кнопка «Наверх» -->
-    <button class="back-to-top" id="back-to-top" aria-label="Вернуться наверх" hidden>↑</button>
+    <button class="back-to-top" id="back-to-top" aria-label="Вернуться наверх" hidden><span class="icon icon--up" aria-hidden="true"></span></button>
 
     <!-- Скрипты -->
     <script src="/assets/js/main.js"></script>

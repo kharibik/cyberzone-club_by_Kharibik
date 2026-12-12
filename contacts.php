@@ -60,17 +60,17 @@ require_once __DIR__ . '/includes/header.php';
             <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:32px; margin-bottom:28px;">
                 <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:20px;">Наш адрес и часы работы</h2>
                 <div style="display:flex; flex-direction:column; gap:16px; font-size:1rem; color:var(--text-secondary);">
-                    <div>📍 <strong>Адрес:</strong> г. Москва, ул. Геймерская, д. 42 (м. Киберспортивная, 3 мин. пешком)</div>
-                    <div>📞 <strong>Телефон:</strong> <a href="tel:+74951234567" style="color:var(--secondary);">+7 (495) 123-45-67</a></div>
-                    <div>✉️ <strong>E-mail:</strong> <a href="mailto:info@cyberzone.ru" style="color:var(--secondary);">info@cyberzone.ru</a></div>
-                    <div>🕐 <strong>Режим работы:</strong> Круглосуточно (24/7), без перерывов и выходных</div>
+                    <div><span class="icon icon--pin" aria-hidden="true"></span> <strong>Адрес:</strong> г. Москва, ул. Геймерская, д. 42 (м. Киберспортивная, 3 мин. пешком)</div>
+                    <div><span class="icon icon--phone" aria-hidden="true"></span> <strong>Телефон:</strong> <a href="tel:+74951234567" style="color:var(--secondary);">+7 (495) 123-45-67</a></div>
+                    <div><span class="icon icon--mail" aria-hidden="true"></span> <strong>E-mail:</strong> <a href="mailto:info@cyberzone.ru" style="color:var(--secondary);">info@cyberzone.ru</a></div>
+                    <div><span class="icon icon--clock" aria-hidden="true"></span> <strong>Режим работы:</strong> Круглосуточно (24/7), без перерывов и выходных</div>
                 </div>
             </div>
 
             <!-- Заглушка карты -->
             <div style="background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-lg); height:260px; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px;">
                 <div>
-                    <div style="font-size:2.5rem; margin-bottom:10px;">🗺️</div>
+                    <div style="font-size:2.5rem; margin-bottom:10px;"><span class="icon icon--pin" aria-hidden="true"></span></div>
                     <strong style="color:var(--text-primary);">Интерактивная карта Яндекс.Карты</strong>
                     <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">г. Москва, ул. Геймерская, д. 42</p>
                 </div>

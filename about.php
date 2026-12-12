@@ -26,7 +26,7 @@ require_once __DIR__ . '/includes/header.php';
             </p>
         </div>
         <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow-neon);">
-            <img src="/assets/images/banners/slider_vip.jpg" alt="Интерьер клуба CyberZone" style="width:100%; border-radius:var(--radius-md);">
+            <img src="/assets/images/banners/slider_vip.svg" alt="Игровое оборудование CyberZone" style="width:100%; border-radius:var(--radius-md);">
         </div>
     </div>
 
@@ -58,19 +58,19 @@ require_once __DIR__ . '/includes/header.php';
     <h2 style="font-size:1.8rem; font-weight:800; margin-bottom:28px;">Наша команда</h2>
     <div class="grid-cards">
         <div class="card" style="padding:24px; text-align:center;">
-            <div style="width:100px; height:100px; border-radius:50%; background:var(--primary-light); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:2.5rem;">👨‍💼</div>
+            <div style="width:100px; height:100px; border-radius:50%; background:var(--primary-light); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:2.5rem;"><span class="icon icon--user" aria-hidden="true"></span></div>
             <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:4px;">Алексей Морозов</h3>
             <span style="color:var(--secondary); font-size:0.85rem; margin-bottom:12px; display:block;">Управляющий клубом</span>
             <p style="color:var(--text-secondary); font-size:0.9rem;">Отвечает за развитие клуба, партнерские программы и организацию крупных LAN-чемпионатов.</p>
         </div>
         <div class="card" style="padding:24px; text-align:center;">
-            <div style="width:100px; height:100px; border-radius:50%; background:var(--primary-light); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:2.5rem;">👨‍💻</div>
+            <div style="width:100px; height:100px; border-radius:50%; background:var(--primary-light); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:2.5rem;"><span class="icon icon--user" aria-hidden="true"></span></div>
             <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:4px;">Дмитрий Волков</h3>
             <span style="color:var(--secondary); font-size:0.85rem; margin-bottom:12px; display:block;">Главный системный администратор</span>
             <p style="color:var(--text-secondary); font-size:0.9rem;">Следит за идеальным состоянием железа, обновлением драйверов и стабильностью локальной сети 24/7.</p>
         </div>
         <div class="card" style="padding:24px; text-align:center;">
-            <div style="width:100px; height:100px; border-radius:50%; background:var(--primary-light); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:2.5rem;">👩‍💼</div>
+            <div style="width:100px; height:100px; border-radius:50%; background:var(--primary-light); margin:0 auto 16px; display:flex; align-items:center; justify-content:center; font-size:2.5rem;"><span class="icon icon--user" aria-hidden="true"></span></div>
             <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:4px;">Екатерина Соколова</h3>
             <span style="color:var(--secondary); font-size:0.85rem; margin-bottom:12px; display:block;">Старший администратор смены</span>
             <p style="color:var(--text-secondary); font-size:0.9rem;">Встречает гостей, помогает с посадкой, готовит напитки в баре и решает любые вопросы в зале.</p>

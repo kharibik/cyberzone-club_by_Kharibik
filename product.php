@@ -23,20 +23,23 @@ if (!$product) {
 
 // Обработка добавления отзыва
 $review_error = '';
-$review_success = '';
+$rating = 5;
+$review_text = '';
+$review_url = '/product.php?id=' . $product_id . '#review-form';
+$favorite_ids = favorite_product_ids();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_review') {
     require_login();
     if (!verify_csrf_token($_POST[CSRF_TOKEN_NAME] ?? null)) {
         $review_error = 'Ошибка безопасности (неверный CSRF токен). Пожалуйста, обновите страницу.';
     } else {
-        $rating = (int)($_POST['rating'] ?? 5);
+        $rating = filter_var($_POST['rating'] ?? '', FILTER_VALIDATE_INT);
         $review_text = clean_input($_POST['text'] ?? '');
 
-        if ($rating < 1 || $rating > 5) {
+        if ($rating === false || $rating < 1 || $rating > 5) {
             $review_error = 'Укажите оценку от 1 до 5 звезд.';
-        } elseif (mb_strlen($review_text) < 5) {
-            $review_error = 'Текст отзыва должен содержать не менее 5 символов.';
+        } elseif (mb_strlen($review_text) < 5 || mb_strlen($review_text) > 1000) {
+            $review_error = 'Текст отзыва должен содержать от 5 до 1000 символов.';
         } else {
             // Сохранение в БД с флагом is_moderated = 0 (на модерацию)
             insertAndGetId("
@@ -44,7 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 VALUES (?, ?, ?, ?, 0, NOW())
             ", [get_current_user_id(), $product_id, $rating, $review_text]);
             
-            $review_success = 'Спасибо! Ваш отзыв успешно отправлен и появится на сайте после проверки администратором.';
+            set_flash_message('success', 'Спасибо! Ваш отзыв появится на сайте после проверки администратором.');
+            redirect('/product.php?id=' . $product_id);
         }
     }
 }
@@ -81,8 +85,9 @@ require_once __DIR__ . '/includes/header.php';
 <div class="container section">
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:48px; align-items:start; margin-bottom:60px;">
         <!-- Изображение -->
-        <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); overflow:hidden; padding:20px;">
+        <div style="position:relative; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); overflow:hidden; padding:20px;">
             <img src="<?= e(get_product_image($product['image'])) ?>" alt="<?= e($product['name']) ?>" style="width:100%; height:auto; max-height:420px; object-fit:cover; border-radius:var(--radius-md);">
+            <?php render_favorite_button($product_id, in_array($product_id, $favorite_ids, true)); ?>
         </div>
 
         <!-- Описание и покупка -->
@@ -96,7 +101,7 @@ require_once __DIR__ . '/includes/header.php';
                     <span style="color:var(--text-secondary); font-size:0.9rem;">(<?= count($reviews) ?> отзывов)</span>
                 </div>
                 <?php if ($product['duration_hours']): ?>
-                    <span class="card__duration" style="font-size:0.95rem;">⏱️ Длительность: <?= e(format_duration($product['duration_hours'])) ?></span>
+                    <span class="card__duration" style="font-size:0.95rem;"><span class="icon icon--clock" aria-hidden="true"></span> Длительность: <?= e(format_duration($product['duration_hours'])) ?></span>
                 <?php endif; ?>
             </div>
 
@@ -121,25 +126,19 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
 
                 <button type="submit" class="btn btn--primary btn--large" style="flex:1;">
-                    🛒 Добавить в корзину
+                    <span class="icon icon--cart" aria-hidden="true"></span> Добавить в корзину
                 </button>
             </form>
 
             <a href="/booking.php?tariff_id=<?= (int)$product['id'] ?>" class="btn btn--secondary btn--block">
-                ⚡ Забронировать место под этот тариф онлайн
+                <span class="icon icon--bolt" aria-hidden="true"></span> Забронировать место под этот тариф онлайн
             </a>
         </div>
     </div>
 
     <!-- Блок отзывов -->
-    <section class="section section--darker" style="border-radius:var(--radius-lg); padding:40px; margin-bottom:60px;">
+    <section id="review-form" class="section section--darker" style="border-radius:var(--radius-lg); padding:40px; margin-bottom:60px;">
         <h2 style="font-size:1.8rem; font-weight:800; margin-bottom:24px;">Отзывы об услуге (<?= count($reviews) ?>)</h2>
-
-        <?php if ($review_success): ?>
-            <div class="flash-message flash-message--success" style="margin-bottom:24px; border-radius:var(--radius-md); padding:16px;">
-                <?= e($review_success) ?>
-            </div>
-        <?php endif; ?>
 
         <?php if ($review_error): ?>
             <div class="flash-message flash-message--error" style="margin-bottom:24px; border-radius:var(--radius-md); padding:16px;">
@@ -149,7 +148,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <!-- Форма отправки отзыва -->
         <?php if (is_logged_in()): ?>
-            <form action="/product.php?id=<?= $product_id ?>" method="POST" style="background:var(--bg-card); padding:24px; border-radius:var(--radius-md); margin-bottom:32px; border:1px solid var(--border-color);">
+            <form action="<?= e($review_url) ?>" method="POST" style="background:var(--bg-card); padding:24px; border-radius:var(--radius-md); margin-bottom:32px; border:1px solid var(--border-color);">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="add_review">
                 <h3 style="font-size:1.2rem; margin-bottom:16px;">Оставить свой отзыв</h3>
@@ -157,24 +156,22 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="form-group">
                     <label class="form-label form-label--required" for="review-rating">Ваша оценка</label>
                     <select name="rating" id="review-rating" class="form-select" style="max-width:200px;">
-                        <option value="5">⭐⭐⭐⭐⭐ (Отлично)</option>
-                        <option value="4">⭐⭐⭐⭐ (Хорошо)</option>
-                        <option value="3">⭐⭐⭐ (Удовлетворительно)</option>
-                        <option value="2">⭐⭐ (Плохо)</option>
-                        <option value="1">⭐ (Ужасно)</option>
+                        <?php for ($value = 5; $value >= 1; $value--): ?>
+                            <option value="<?= $value ?>" <?= $rating === $value ? 'selected' : '' ?>><?= $value ?> из 5</option>
+                        <?php endfor; ?>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label form-label--required" for="review-text">Текст отзыва</label>
-                    <textarea name="text" id="review-text" class="form-textarea" rows="4" placeholder="Поделитесь своими впечатлениями от игры..." required></textarea>
+                    <textarea name="text" id="review-text" class="form-textarea" rows="4" minlength="5" maxlength="1000" required><?= e($review_text) ?></textarea>
                 </div>
 
                 <button type="submit" class="btn btn--primary">Отправить отзыв</button>
             </form>
         <?php else: ?>
             <p style="color:var(--text-secondary); margin-bottom:32px; padding:16px; background:var(--bg-card); border-radius:var(--radius-md);">
-                Чтобы оставить отзыв, пожалуйста, <a href="/login.php">войдите в свой аккаунт</a> или <a href="/register.php">зарегистрируйтесь</a>.
+                Чтобы оставить отзыв, <a href="/login.php?redirect=<?= urlencode($review_url) ?>">войдите</a> или <a href="/register.php?redirect=<?= urlencode($review_url) ?>">зарегистрируйтесь</a>.
             </p>
         <?php endif; ?>
 

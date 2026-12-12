@@ -12,6 +12,8 @@ $errors = [];
 $name = '';
 $email = '';
 $phone = '';
+$agree = false;
+$return_url = local_return_url($_POST['redirect'] ?? $_GET['redirect'] ?? null, '/profile.php');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST[CSRF_TOKEN_NAME] ?? null)) {
@@ -24,10 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $password_confirm = (string)($_POST['password_confirm'] ?? '');
         $agree = isset($_POST['agree']);
 
-        if (mb_strlen($name) < 2) {
-            $errors['name'] = 'Имя должно содержать не менее 2 символов.';
+        if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+            $errors['name'] = 'Имя должно содержать от 2 до 100 символов.';
         }
-        if (!validate_email($email)) {
+        if (strlen($email) > 255 || !validate_email($email)) {
             $errors['email'] = 'Введите корректный адрес электронной почты.';
         } else {
             // Проверка уникальности e-mail
@@ -36,10 +38,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors['email'] = 'Пользователь с таким e-mail уже зарегистрирован в системе.';
             }
         }
-        if (!validate_phone($phone)) {
+        $normalized_phone = preg_replace('/[().\s-]/u', '', $phone);
+        if (!preg_match('/^\+?[0-9]{10,15}$/D', $normalized_phone ?? '')) {
             $errors['phone'] = 'Введите корректный номер телефона (например, +7 (999) 123-45-67).';
         }
-        if (!validate_password($password)) {
+        if (strlen($password) > 72 || str_contains($password, "\0")) {
+            $errors['password'] = 'Пароль превышает допустимый размер или содержит недопустимый символ.';
+        } elseif (!validate_password($password)) {
             $errors['password'] = 'Пароль должен содержать минимум 8 символов, включая заглавную букву и хотя бы одну цифру.';
         }
         if ($password !== $password_confirm) {
@@ -51,19 +56,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($errors)) {
             $hash = password_hash($password, PASSWORD_BCRYPT);
-            $new_user_id = insertAndGetId("
-                INSERT INTO users (name, email, phone, password_hash, role, is_blocked, created_at) 
-                VALUES (?, ?, ?, ?, 'user', 0, NOW())
-            ", [$name, $email, $phone, $hash]);
+            $db = getDB();
+            try {
+                $stmt = $db->prepare("
+                    INSERT INTO users (name, email, phone, password_hash, role, is_blocked, created_at)
+                    VALUES (?, ?, ?, ?, 'user', 0, NOW())
+                ");
+                $stmt->execute([$name, $email, $normalized_phone, $hash]);
+                session_regenerate_id(true);
+                $_SESSION['user_id'] = (int)$db->lastInsertId();
+                $_SESSION['user_name'] = $name;
+                $_SESSION['user_role'] = 'user';
+                $_SESSION['user_email'] = $email;
 
-            // Автоматическая авторизация нового пользователя
-            $_SESSION['user_id'] = $new_user_id;
-            $_SESSION['user_name'] = $name;
-            $_SESSION['user_role'] = 'user';
-            $_SESSION['user_email'] = $email;
-
-            set_flash_message('success', 'Поздравляем с успешной регистрацией в CyberZone!');
-            redirect('/profile.php');
+                set_flash_message('success', 'Поздравляем с успешной регистрацией в CyberZone!');
+                redirect($return_url);
+            } catch (PDOException $exception) {
+                if ((int)($exception->errorInfo[1] ?? 0) !== 1062) {
+                    handle_db_error($exception);
+                }
+                $errors['email'] = 'Пользователь с таким e-mail уже зарегистрирован в системе.';
+            }
         }
     }
 }
@@ -84,6 +97,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <form action="/register.php" method="POST" id="register-form" novalidate>
             <?= csrf_field() ?>
+            <input type="hidden" name="redirect" value="<?= e($return_url) ?>">
 
             <div class="form-group">
                 <label for="reg-name" class="form-label form-label--required">Имя</label>
@@ -127,7 +141,7 @@ require_once __DIR__ . '/includes/header.php';
 
             <div class="form-group">
                 <label class="form-checkbox">
-                    <input type="checkbox" name="agree" value="1" required>
+                    <input type="checkbox" name="agree" value="1" required <?= $agree ? 'checked' : '' ?>>
                     <span>Я даю согласие на обработку персональных данных в соответствии с <a href="/privacy.php" target="_blank">политикой конфиденциальности</a></span>
                 </label>
                 <?php if (isset($errors['agree'])): ?>
@@ -141,7 +155,7 @@ require_once __DIR__ . '/includes/header.php';
         </form>
 
         <p style="text-align:center; color:var(--text-secondary); margin-top:24px; font-size:0.95rem;">
-            Уже есть аккаунт? <a href="/login.php">Войти в клуб</a>
+            Уже есть аккаунт? <a href="/login.php?redirect=<?= urlencode($return_url) ?>">Войти в клуб</a>
         </p>
     </div>
 </div>

@@ -52,7 +52,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <?php if (empty($cart)): ?>
         <div class="empty-state">
-            <div class="empty-state__icon">🛒</div>
+            <div class="empty-state__icon"><span class="icon icon--cart" aria-hidden="true"></span></div>
             <h2 class="empty-state__title">Ваша корзина пуста</h2>
             <p class="empty-state__desc">Вы пока не выбрали ни одного тарифа или услуги. Перейдите в каталог, чтобы добавить игровые часы, снеки или участие в турнирах.</p>
             <a href="/catalog.php" class="btn btn--primary btn--large">Перейти в каталог</a>

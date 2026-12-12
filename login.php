@@ -10,7 +10,7 @@ require_guest();
 
 $error = '';
 $email = '';
-$redirect_url = clean_input($_GET['redirect'] ?? '/profile.php');
+$redirect_url = local_return_url($_POST['redirect'] ?? $_GET['redirect'] ?? null, '/profile.php');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST[CSRF_TOKEN_NAME] ?? null)) {
@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Ваш аккаунт заблокирован администратором клуба за нарушение правил.';
         } else {
             // Успешный вход
+            session_regenerate_id(true);
             $_SESSION['user_id'] = (int)$user['id'];
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_role'] = $user['role'];
@@ -40,13 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash_message('success', 'С возвращением, ' . $user['name'] . '!');
 
             // Безопасный редирект
-            if ($user['role'] === 'admin') {
-                redirect('/admin/');
-            } elseif (!empty($redirect_url) && str_starts_with($redirect_url, '/')) {
-                redirect($redirect_url);
-            } else {
-                redirect('/profile.php');
-            }
+            redirect($user['role'] === 'admin' && $redirect_url === '/profile.php' ? '/admin/' : $redirect_url);
         }
     }
 }
@@ -67,6 +62,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <form action="/login.php" method="POST" id="login-form">
             <?= csrf_field() ?>
+            <input type="hidden" name="redirect" value="<?= e($redirect_url) ?>">
 
             <div class="form-group">
                 <label for="login-email" class="form-label form-label--required">E-mail</label>
@@ -94,7 +90,7 @@ require_once __DIR__ . '/includes/header.php';
         </form>
 
         <p style="text-align:center; color:var(--text-secondary); margin-top:24px; font-size:0.95rem;">
-            Ещё нет аккаунта? <a href="/register.php">Зарегистрироваться</a>
+            Ещё нет аккаунта? <a href="/register.php?redirect=<?= urlencode($redirect_url) ?>">Зарегистрироваться</a>
         </p>
 
         <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border-color); font-size:0.85rem; color:var(--text-muted);">
