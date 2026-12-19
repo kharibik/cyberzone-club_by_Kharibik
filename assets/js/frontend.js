@@ -146,8 +146,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const DRAFT_KEY = 'cyberzone_fe_booking_draft_v1';
     const REVIEWS_KEY = 'cyberzone_fe_reviews_v1';
     const ORDER_KEY = 'cyberzone_fe_order_v1';
-    // Порядок популярности учебного каталога задаётся явно.
-    const popularityOrder = [1, 4, 3, 2, 7, 5, 6, 8];
 
     let cart = readStorage(CART_KEY, []).filter((item) => item && TARIFFS.some(({ id }) => item.id === id)
         && Number.isSafeInteger(item.qty) && item.qty > 0);
@@ -156,7 +154,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let favoritesOnly = false;
     let longOnly = false;
     let searchQuery = '';
-    let sortMode = 'popular';
 
     const gridEl = document.getElementById('tariffs-grid');
     const searchInput = document.getElementById('fe-search-input');
@@ -235,7 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderTariffs() {
         if (!gridEl) return;
 
-        let list = TARIFFS.filter((item) => {
+        const list = TARIFFS.filter((item) => {
             const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
             const matchesFav = !favoritesOnly || favorites.includes(item.id);
             const q = searchQuery.trim().toLowerCase();
@@ -247,12 +244,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return matchesCategory && matchesFav && matchesSearch && (!longOnly || item.hoursValue > 1);
         });
 
-        if (sortMode === 'price_asc') {
+        if (sortSelect.value === 'price_asc') {
             list.sort((a, b) => a.price - b.price);
-        } else if (sortMode === 'price_desc') {
+        } else if (sortSelect.value === 'price_desc') {
             list.sort((a, b) => b.price - a.price);
         } else {
-            list.sort((a, b) => popularityOrder.indexOf(a.id) - popularityOrder.indexOf(b.id));
+            list.sort((a, b) => Number(b.rating) - Number(a.rating));
         }
 
         if (list.length === 0) {
@@ -265,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
                 clearFilters();
-                sortSelect.value = sortMode = 'popular';
+                sortSelect.value = 'popular';
                 setCategoryFilter('all');
             });
             return;
@@ -416,10 +413,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    sortSelect?.addEventListener('change', () => {
-        sortMode = sortSelect.value;
-        renderTariffs();
-    });
+    sortSelect.addEventListener('change', renderTariffs);
 
     searchInput?.addEventListener('input', () => {
         searchQuery = searchInput.value;
@@ -442,7 +436,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const bookingForm = document.getElementById('fe-booking-form');
     const bookingResult = document.getElementById('booking-result');
     const bookingSubmit = bookingForm.querySelector('button[type="submit"]');
+    const profileArena = document.getElementById('account-arena');
+    const profileVisit = document.getElementById('account-arena-visit');
+    const profileBookingLink = document.getElementById('account-booking-link');
     const quickHourBtns = document.querySelectorAll('.quick-hour-btn');
+    let bookingKey = BOOKING_KEY;
+    let draftKey = DRAFT_KEY;
     let bookedTariff = null;
 
     function localDate() {
@@ -481,32 +480,75 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateBookingDraft() {
         updateBookingSummary();
-        writeStorage(DRAFT_KEY, bookingDraft());
+        writeStorage(draftKey, bookingDraft());
     }
 
-    function showSavedBooking() {
-        const saved = readStorage(BOOKING_KEY);
-        bookingResult.hidden = !saved;
-        if (saved) {
-            const date = saved.date.split('-').reverse().join('.');
-            bookingResult.textContent = `Бронь ${saved.code} сохранена в этом браузере. ${saved.label}, ${saved.hours} ч., ${date} в ${saved.time} · ${saved.total} ₽.`;
-            bookingSubmit.lastChild.textContent = ' Обновить бронь';
-        }
+    function zoneName(zone) {
+        const option = Array.from(zoneSelect.options).find((item) => item.value === zone);
+        return option?.textContent.split(' (')[0];
     }
 
-    dateInput.min = dateInput.value = localDate();
-    const savedDraft = readStorage(DRAFT_KEY) ?? readStorage(BOOKING_KEY);
-    if (savedDraft) {
-        if (Object.hasOwn(ZONE_RATES, savedDraft.zone)) zoneSelect.value = savedDraft.zone;
-        if (Number.isInteger(savedDraft.hours) && savedDraft.hours >= 1 && savedDraft.hours <= 12) {
-            hoursInput.value = savedDraft.hours;
+    function showSavedBooking(saved) {
+        const arena = zoneName(saved?.zone);
+        const hasBooking = Boolean(arena && typeof saved.date === 'string' && saved.time && saved.hours);
+        bookingResult.hidden = profileVisit.hidden = !hasBooking;
+        bookingSubmit.lastChild.textContent = hasBooking ? ' Обновить бронь' : ' Сохранить бронь';
+        profileBookingLink.textContent = hasBooking ? 'Изменить бронь' : 'Выбрать арену';
+        if (!hasBooking) {
+            profileArena.textContent = 'Пока нет брони';
+            profileVisit.textContent = bookingResult.textContent = '';
+            return;
         }
-        if (savedDraft.date >= dateInput.min) dateInput.value = savedDraft.date;
-        if (/^\d{2}:\d{2}$/.test(savedDraft.time)) timeInput.value = savedDraft.time;
-        bookedTariff = TARIFFS.find((item) => item.id === savedDraft.tariffId
-            && item.zoneKey === zoneSelect.value && item.hoursValue === Number(hoursInput.value)
-            && (item.category !== 'night' || timeInput.value === '22:00')) ?? null;
+        const date = saved.date.split('-').reverse().join('.');
+        profileArena.textContent = arena;
+        profileVisit.textContent = `${date} в ${saved.time} · ${saved.hours} ч.`;
+        bookingResult.textContent = `Бронь ${saved.code} сохранена в этом браузере. ${saved.label}, ${saved.hours} ч., ${date} в ${saved.time} · ${saved.total} ₽.`;
     }
+
+    function restoreBooking(email) {
+        const suffix = email ? `:${email}` : '';
+        bookingKey = BOOKING_KEY + suffix;
+        draftKey = DRAFT_KEY + suffix;
+
+        let saved = readStorage(bookingKey);
+        let draft = readStorage(draftKey);
+        // Переносим гостевую бронь и черновик только в пустой профиль.
+        if (email && !saved && !draft) {
+            const guestBooking = readStorage(BOOKING_KEY);
+            const guestDraft = readStorage(DRAFT_KEY);
+            if (guestBooking && writeStorage(bookingKey, guestBooking)) {
+                saved = guestBooking;
+                localStorage.removeItem(BOOKING_KEY);
+            }
+            if (guestDraft && writeStorage(draftKey, guestDraft)) {
+                draft = guestDraft;
+                localStorage.removeItem(DRAFT_KEY);
+            }
+        }
+
+        bookingForm.reset();
+        bookedTariff = null;
+        dateInput.min = dateInput.value = localDate();
+        draft ??= saved;
+        if (draft) {
+            if (Object.hasOwn(ZONE_RATES, draft.zone)) zoneSelect.value = draft.zone;
+            if (Number.isInteger(draft.hours) && draft.hours >= 1 && draft.hours <= 12) {
+                hoursInput.value = draft.hours;
+            }
+            if (draft.date >= dateInput.min) dateInput.value = draft.date;
+            if (/^\d{2}:\d{2}$/.test(draft.time)) timeInput.value = draft.time;
+            bookedTariff = TARIFFS.find((item) => item.id === draft.tariffId
+                && item.zoneKey === zoneSelect.value && item.hoursValue === Number(hoursInput.value)
+                && (item.category !== 'night' || timeInput.value === '22:00')) ?? null;
+        }
+        updateBookingSummary();
+        showSavedBooking(saved);
+    }
+
+    document.addEventListener('cyberzone:accountchange', (event) => restoreBooking(event.detail));
+    window.addEventListener('storage', (event) => {
+        if (event.key === bookingKey || event.key === null) showSavedBooking(readStorage(bookingKey));
+    });
 
     document.addEventListener('click', (event) => {
         const link = event.target.closest('[data-book-zone], [data-book-tariff]');
@@ -622,8 +664,6 @@ document.addEventListener('DOMContentLoaded', () => {
             updateBookingDraft();
         });
     });
-    updateBookingSummary();
-    showSavedBooking();
 
     bookingForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -636,16 +676,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const booking = {
             ...draft,
-            code: readStorage(BOOKING_KEY)?.code ?? `BK-${Date.now().toString(36).toUpperCase()}`,
-            label: bookedTariff?.name ?? zoneSelect.selectedOptions[0].textContent.split(' (')[0],
+            code: readStorage(bookingKey)?.code ?? `BK-${Date.now().toString(36).toUpperCase()}`,
+            label: bookedTariff?.name ?? zoneName(draft.zone),
             total: bookingPrice()
         };
-        if (!writeStorage(BOOKING_KEY, booking)) {
+        if (!writeStorage(bookingKey, booking)) {
             showToast('Не удалось сохранить бронь в браузере');
             return;
         }
         updateBookingDraft();
-        showSavedBooking();
+        showSavedBooking(booking);
     });
 
     const reviewsList = document.getElementById('fe-reviews-list');

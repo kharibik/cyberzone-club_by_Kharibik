@@ -43,13 +43,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return Array.from(new Uint8Array(result), (byte) => byte.toString(16).padStart(2, '0')).join('');
     }
 
-    function updateLabels() {
+    function updateAccount() {
         const label = activeAccount ? 'Профиль' : 'Регистрация';
         accountLabels.forEach((element) => { element.textContent = label; });
         openButtons.forEach((button) => {
             button.title = label;
             button.setAttribute('aria-label', label);
         });
+        document.dispatchEvent(new CustomEvent('cyberzone:accountchange', {
+            detail: activeAccount?.email ?? null
+        }));
     }
 
     function updateDialog() {
@@ -74,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         switchButton.disabled = busy;
     }
 
-    updateLabels();
+    updateAccount();
     openButtons.forEach((button) => button.addEventListener('click', () => {
         updateDialog();
         dialog.showModal();
@@ -150,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sessionStorage.setItem(sessionKey, email);
             activeAccount = account;
             passwordInput.value = '';
-            updateLabels();
+            updateAccount();
             updateDialog();
             status.textContent = registerMode ? 'Профиль создан.' : 'Вход выполнен.';
             document.getElementById('account-booking-link').focus();
@@ -168,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
         registerMode = false;
         form.reset();
         status.textContent = 'Вы вышли из профиля.';
-        updateLabels();
+        updateAccount();
         updateDialog();
         emailInput.focus();
     });
