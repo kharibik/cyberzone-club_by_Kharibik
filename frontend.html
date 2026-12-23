@@ -231,7 +231,7 @@
                     <div class="section__header-text">
                         <span class="section__eyebrow">Форматы и пакеты</span>
                         <h2 id="tariffs-title" class="section__title">Тарифы и услуги</h2>
-                        <p class="section__subtitle">Выбирайте удобный формат времени, фильтруйте по залам и добавляйте тарифы в корзину прямо на странице</p>
+                        <p class="section__subtitle">По умолчанию первыми идут тарифы с самой высокой оценкой. Нажмите на название тарифа, чтобы выбрать его для брони.</p>
                     </div>
                 </div>
 
@@ -306,7 +306,7 @@
                     <article class="zone-card">
                         <div class="zone-card__head">
                             <span class="zone-card__level">Комфорт 01 · Стандарт</span>
-                            <span class="station-pill">● Свободно: 12 / 20 ПК</span>
+                            <span class="station-pill">20 ПК</span>
                         </div>
                         <h3 class="zone-card__title">Зал Standard</h3>
                         <p class="zone-card__specs">Intel Core i5-14600K • RTX 4070 12GB • 32 GB DDR5 • 24.5" IPS 240 Гц • Logitech G Pro X</p>
@@ -318,7 +318,7 @@
                     <article class="zone-card zone-card--featured">
                         <div class="zone-card__head">
                             <span class="zone-card__level">Комфорт 02 · Флагман</span>
-                            <span class="station-pill">● Свободно: 6 / 10 ПК</span>
+                            <span class="station-pill">10 ПК</span>
                         </div>
                         <h3 class="zone-card__title">Зал VIP Arena</h3>
                         <p class="zone-card__specs">Intel Core i7-14700K • RTX 4090 24GB • 64 GB DDR5 • OLED 280 Гц • Кресла Noblechairs Hero</p>
@@ -330,7 +330,7 @@
                     <article class="zone-card">
                         <div class="zone-card__head">
                             <span class="zone-card__level">Комфорт 03 · Команда &amp; Лаунж</span>
-                            <span class="station-pill">● Свободно: 2 зоны</span>
+                            <span class="station-pill">2 зоны</span>
                         </div>
                         <h3 class="zone-card__title">Bootcamp &amp; PS5 Lounge</h3>
                         <p class="zone-card__specs">Закрытая комната на 5 ПК для команд и лаунж-диваны с PlayStation 5 на 65" 4K OLED экранах</p>
@@ -347,7 +347,7 @@
                         <div class="location-card__top">
                             <span class="badge badge--popular">Клуб в Москве</span>
                             <h3 class="location-card__title">CyberZone — г. Москва</h3>
-                            <span class="location-card__metro">Ⓜ Киберспортивная, 3 мин. пешком</span>
+                            <span class="location-card__metro">м. Киберспортивная, 3 мин. пешком</span>
                         </div>
                         <p class="location-card__address"><span class="icon icon--pin" aria-hidden="true"></span> г. Москва, ул. Геймерская, д. 42 · <span class="icon icon--phone" aria-hidden="true"></span> <a href="tel:+74951234567" style="color: var(--cz-text); font-weight: 600;">+7 (495) 123-45-67</a></p>
                         <div class="location-card__chips">
@@ -360,7 +360,7 @@
                     </div>
                     <div class="location-card__actions">
                         <span class="location-card__hours"><span class="icon icon--clock" aria-hidden="true"></span> Ежедневно: 10:00 — 02:00 (Ночь: 22:00 — 08:00)</span>
-                        <a href="#booking" class="btn btn--primary btn--large">Забронировать место</a>
+                        <a href="#booking" class="btn btn--primary btn--large">Выбрать зал и время</a>
                     </div>
                 </div>
             </div>
@@ -372,7 +372,7 @@
                 <div class="section__header">
                     <div class="section__header-text">
                         <h2 id="booking-title" class="section__title">Бронирование</h2>
-                        <p class="section__subtitle">Зафиксируйте удобное время и зал за пару кликов — место будет ждать вас к приходу</p>
+                        <p class="section__subtitle">Выберите зал и время, чтобы рассчитать стоимость. Пробная бронь останется в этом браузере. Для резервирования места свяжитесь с клубом.</p>
                     </div>
                 </div>
 
@@ -407,9 +407,12 @@
                         </div>
                         <div class="form-group--full">
                             <button type="submit" class="btn btn--primary btn--large" style="width: 100%;"><span class="icon icon--calendar" aria-hidden="true"></span> Сохранить бронь</button>
-                            <p class="form-note">Бронь хранится в этом браузере.</p>
+                            <p class="form-note">Форма запоминает черновик. В блоке «Арена» появятся только сохранённые данные.</p>
                         </div>
-                        <div id="booking-result" class="form-group--full booking-result" role="status" hidden></div>
+                        <div id="booking-result" class="form-group--full booking-result" hidden>
+                            <span id="booking-message" role="status"></span>
+                            <button type="button" class="btn btn--outline btn--small" id="booking-profile" data-open-account aria-haspopup="dialog" aria-controls="account-dialog" hidden>Открыть профиль</button>
+                        </div>
                     </form>
 
                     <div class="booking-summary">
@@ -494,7 +497,7 @@
                         </div>
                         <div class="form-group--full">
                             <button type="submit" class="btn btn--primary">Сохранить отзыв</button>
-                            <p class="form-note">Отзыв сохранится в этом браузере.</p>
+                            <p class="form-note">Отзыв о клубе увидят только в этом браузере. Оценки тарифов останутся прежними.</p>
                             <p id="fe-review-status" class="form-note" role="status"></p>
                         </div>
                     </form>
@@ -558,12 +561,12 @@
                             <button type="button" class="accordion-header" aria-expanded="false">
                                 <span class="accordion-title-wrap">
                                     <span class="accordion-num">04</span>
-                                    <span>Как забронировать ПК заранее?</span>
+                                    <span>Где посмотреть и изменить бронь?</span>
                                 </span>
                                 <span class="accordion-arrow" aria-hidden="true">▼</span>
                             </button>
                             <div class="accordion-body">
-                                <p>Выберите зону и сохраните время игры в разделе «Бронирование». Уточнить наличие места в клубе можно по телефону <a href="tel:+74951234567">+7 (495) 123-45-67</a>.</p>
+                                <p>Войдите в профиль и откройте блок «Арена». Нажмите «Изменить бронь», выберите зал и время, затем нажмите «Обновить бронь». Чтобы зарезервировать место в клубе, позвоните по номеру <a href="tel:+74951234567">+7 (495) 123-45-67</a>.</p>
                             </div>
                         </div>
                     </div>
@@ -576,7 +579,7 @@
             <div class="container">
                 <div class="cta-studio-box">
                     <h2 class="section__title" style="margin-bottom: 16px;">Готов ворваться в игру?</h2>
-                    <a href="#booking" class="btn btn--primary btn--large">Выбрать игровое место и время</a>
+                    <a href="#booking" class="btn btn--primary btn--large">Выбрать зал и время</a>
                 </div>
             </div>
         </section>
@@ -598,6 +601,7 @@
                     <h3 class="footer__title">Навигация</h3>
                     <ul class="footer__links">
                         <li><a href="#hero">Главная</a></li>
+                        <li><a href="#features">О клубе</a></li>
                         <li><a href="#tariffs">Тарифы</a></li>
                         <li><a href="#stations">Залы и оборудование</a></li>
                         <li><button type="button" class="footer__link-button" data-open-account data-account-label aria-haspopup="dialog" aria-controls="account-dialog">Регистрация</button></li>
@@ -611,9 +615,10 @@
                     <h3 class="footer__title">Сервисы</h3>
                     <ul class="footer__links">
                         <li><a href="#tariffs" data-show-category="pc">ПК Залы Standard</a></li>
-                        <li><a href="#tariffs" data-show-category="vip">VIP Arena RTX 4090</a></li>
+                        <li><a href="#tariffs" data-show-category="vip">VIP и буткемп</a></li>
                         <li><a href="#tariffs" data-show-category="night">Ночные пакеты</a></li>
                         <li><a href="#tariffs" data-show-category="ps5">PlayStation 5 Lounge</a></li>
+                        <li><a href="#tariffs" data-show-category="snack">Снек-бар</a></li>
                     </ul>
                 </div>
 
@@ -658,6 +663,7 @@
             </div>
             <form id="account-form" class="account-form" method="dialog">
                 <p class="form-note">Профиль хранится в этом браузере. Для регистрации подойдёт тестовый e-mail.</p>
+                <p class="form-note" id="account-guest-note" hidden>Если в профиле ещё нет брони и черновика, при входе или регистрации в него перейдут данные гостевой формы.</p>
                 <div id="account-name-field">
                     <label class="cz-label" for="account-name">Имя</label>
                     <input class="cz-input" id="account-name" name="name" autocomplete="name" required minlength="2" maxlength="60">

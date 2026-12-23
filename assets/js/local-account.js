@@ -45,10 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateAccount() {
         const label = activeAccount ? 'Профиль' : 'Регистрация';
+        document.getElementById('booking-profile').hidden = !activeAccount;
         accountLabels.forEach((element) => { element.textContent = label; });
         openButtons.forEach((button) => {
             button.title = label;
-            button.setAttribute('aria-label', label);
+            if (button.hasAttribute('aria-label')) button.setAttribute('aria-label', label);
         });
         document.dispatchEvent(new CustomEvent('cyberzone:accountchange', {
             detail: activeAccount?.email ?? null

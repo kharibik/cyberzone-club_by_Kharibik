@@ -1848,7 +1848,7 @@ select:focus-visible {
     border: 1px solid var(--cz-border-strong);
     border-radius: 10px;
 }
-.booking-result p { margin-bottom: 8px; }
+.booking-result .btn { display: flex; margin-top: 12px; }
 .form-note { margin: 10px 0; color: var(--cz-muted); font-size: 0.9rem; }
 .form-note a { color: var(--cz-primary); text-decoration: underline; }
 .review-form { max-width: 600px; margin-top: 24px; }

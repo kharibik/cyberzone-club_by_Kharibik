@@ -435,6 +435,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const summaryZone = document.getElementById('booking-summary-zone');
     const bookingForm = document.getElementById('fe-booking-form');
     const bookingResult = document.getElementById('booking-result');
+    const bookingMessage = document.getElementById('booking-message');
+    const guestNote = document.getElementById('account-guest-note');
     const bookingSubmit = bookingForm.querySelector('button[type="submit"]');
     const profileArena = document.getElementById('account-arena');
     const profileVisit = document.getElementById('account-arena-visit');
@@ -480,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateBookingDraft() {
         updateBookingSummary();
-        writeStorage(draftKey, bookingDraft());
+        if (writeStorage(draftKey, bookingDraft()) && draftKey === DRAFT_KEY) guestNote.hidden = false;
     }
 
     function zoneName(zone) {
@@ -496,13 +498,13 @@ document.addEventListener('DOMContentLoaded', () => {
         profileBookingLink.textContent = hasBooking ? 'Изменить бронь' : 'Выбрать арену';
         if (!hasBooking) {
             profileArena.textContent = 'Пока нет брони';
-            profileVisit.textContent = bookingResult.textContent = '';
+            profileVisit.textContent = bookingMessage.textContent = '';
             return;
         }
         const date = saved.date.split('-').reverse().join('.');
         profileArena.textContent = arena;
         profileVisit.textContent = `${date} в ${saved.time} · ${saved.hours} ч.`;
-        bookingResult.textContent = `Бронь ${saved.code} сохранена в этом браузере. ${saved.label}, ${saved.hours} ч., ${date} в ${saved.time} · ${saved.total} ₽.`;
+        bookingMessage.textContent = `Бронь ${saved.code} сохранена в этом браузере. ${saved.label}, ${saved.hours} ч., ${date} в ${saved.time} · ${saved.total} ₽.`;
     }
 
     function restoreBooking(email) {
@@ -512,6 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let saved = readStorage(bookingKey);
         let draft = readStorage(draftKey);
+        guestNote.hidden = Boolean(email || (!saved && !draft));
         // Переносим гостевую бронь и черновик только в пустой профиль.
         if (email && !saved && !draft) {
             const guestBooking = readStorage(BOOKING_KEY);
